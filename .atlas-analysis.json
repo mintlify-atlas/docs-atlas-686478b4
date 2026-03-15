@@ -1,0 +1,135 @@
+{
+  "projectType": "saas",
+  "projectName": "Discord Tickets",
+  "projectDescription": "The most popular open-source, self-hosted ticket management bot for Discord — a free alternative to premium ticketing bots.",
+  "theme": "palm",
+  "primaryColor": "#606cf5",
+  "lightColor": "#acb4fb",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/quickstart",
+              "getting-started/public-bot",
+              "getting-started/managed"
+            ]
+          },
+          {
+            "group": "Self-Hosting",
+            "pages": [
+              "self-hosting/overview",
+              "self-hosting/installation/docker",
+              "self-hosting/installation/manual",
+              "self-hosting/configuration",
+              "self-hosting/updating",
+              "self-hosting/database"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/overview",
+              "features/tickets",
+              "features/categories",
+              "features/tags",
+              "features/transcripts",
+              "features/automation",
+              "features/statistics",
+              "features/i18n"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "commands/overview",
+              "commands/new",
+              "commands/close",
+              "commands/add-remove",
+              "commands/claim-release",
+              "commands/move-transfer",
+              "commands/transcript",
+              "commands/other"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/environment-variables",
+              "configuration/dashboard",
+              "configuration/permissions",
+              "configuration/super-users"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/endpoints/status",
+              "api-reference/endpoints/guilds",
+              "api-reference/endpoints/tickets",
+              "api-reference/endpoints/users",
+              "api-reference/endpoints/admin"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Slash commands, buttons, select menus, and modals for modern Discord UX",
+    "Configurable ticket categories with custom questions and topics",
+    "Automatic ticket archiving with transcript support",
+    "Tag system to resolve common issues without creating tickets",
+    "Automated stale/inactive ticket closing",
+    "Staff statistics and performance tracking",
+    "Self-hosted with Docker or manual installation",
+    "Web dashboard for guild and bot settings",
+    "Support for MySQL, PostgreSQL, and SQLite databases",
+    "28 languages via internationalisation (i18n)",
+    "Superuser system for multi-guild bot management"
+  ],
+  "publicApiSurface": [
+    "GET /status",
+    "GET /auth/discord/callback",
+    "GET /api/client",
+    "GET /api/locales",
+    "GET /api/guilds",
+    "GET /api/guilds/:guild",
+    "GET /api/guilds/:guild/tickets/@me",
+    "GET /api/users/@me",
+    "GET /api/admin/guilds",
+    "/new — slash command: create a ticket",
+    "/close — slash command: close a ticket",
+    "/add — slash command: add a member to a ticket",
+    "/remove — slash command: remove a member from a ticket",
+    "/claim — slash command: claim a ticket",
+    "/release — slash command: release a claimed ticket",
+    "/move — slash command: move a ticket to another category",
+    "/transfer — slash command: transfer ticket ownership",
+    "/rename — slash command: rename a ticket",
+    "/transcript — slash command: get ticket transcript",
+    "/tag — slash command: use a tag",
+    "/tickets — slash command: list your tickets",
+    "/topic — slash command: change the ticket topic",
+    "/priority — slash command: set ticket priority",
+    "/force-close — slash command: force close a ticket",
+    "/help — slash command: show help"
+  ]
+}
