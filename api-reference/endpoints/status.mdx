@@ -1,0 +1,57 @@
+---
+title: "Status"
+description: "Health check endpoint that reports the bot's gateway connection status."
+---
+
+## GET /status
+
+Returns the current WebSocket connection status of the Discord bot. This is the only endpoint that does **not** require authentication and is suitable for use as a liveness/health probe.
+
+**Authentication required**: No
+
+### Response
+
+Returns `200 OK` when the bot is fully connected (`status === 0`) and `503 Service Unavailable` when it is not.
+
+<ResponseField name="status" type="number">
+  WebSocket status code from Discord.js. `0` means `READY` (connected). Any other value indicates the bot is not fully online.
+</ResponseField>
+
+<ResponseField name="ping" type="number">
+  Overall WebSocket heartbeat latency in milliseconds.
+</ResponseField>
+
+<ResponseField name="shards" type="array">
+  Array of shard status objects.
+  <Expandable title="shard properties">
+    <ResponseField name="id" type="number">
+      Zero-based shard ID.
+    </ResponseField>
+    <ResponseField name="ping" type="number">
+      Heartbeat latency for this shard in milliseconds.
+    </ResponseField>
+    <ResponseField name="status" type="number">
+      Discord.js WebSocket status for this shard (`0` = READY).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example
+
+```bash
+curl https://your-bot.example.com/status
+```
+
+```json
+{
+  "status": 0,
+  "ping": 42,
+  "shards": [
+    {
+      "id": 0,
+      "ping": 42,
+      "status": 0
+    }
+  ]
+}
+```

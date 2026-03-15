@@ -1,0 +1,77 @@
+---
+title: "Self-Hosting Overview"
+description: "Run your own instance of Discord Tickets on your own server for full control over your data and configuration."
+---
+
+Self-hosting Discord Tickets means running the bot on infrastructure you own or control. You manage the server, the database, and the environment — giving you complete control over your data, uptime, and configuration.
+
+## Prerequisites
+
+Before you begin, make sure you have:
+
+- A server or machine to host the bot (Linux recommended for production)
+- A **Discord application and bot** created at [discord.com/developers](https://discord.com/developers/applications)
+- **Node.js >= 18** (for manual installation)
+- **Docker and Docker Compose** (for the Docker installation)
+- A database: MySQL 8, PostgreSQL, or SQLite
+
+## Choose an installation method
+
+<CardGroup cols={2}>
+  <Card title="Docker" icon="docker" href="/self-hosting/installation/docker">
+    The recommended method. Uses Docker Compose to run the bot and a MySQL database together with minimal configuration.
+  </Card>
+  <Card title="Manual" icon="terminal" href="/self-hosting/installation/manual">
+    Run the bot directly with Node.js. Gives you more control and works with any supported database.
+  </Card>
+</CardGroup>
+
+## System requirements
+
+Discord Tickets is lightweight. These are reasonable minimums for a small to medium Discord server:
+
+| Resource | Minimum | Recommended |
+|----------|---------|-------------|
+| CPU      | 1 vCPU  | 1–2 vCPUs   |
+| RAM      | 256 MB  | 512 MB–1 GB |
+| Disk     | 1 GB    | 5 GB+       |
+
+Disk usage grows over time if you enable transcript archiving, since ticket messages are stored in the database.
+
+## Database options
+
+Discord Tickets supports three database providers via [Prisma ORM](https://www.prisma.io/):
+
+| Database    | Use case |
+|-------------|----------|
+| **SQLite**  | Development, testing, or very small deployments. No separate database server required. |
+| **MySQL 8** | Recommended for production. Used in the official Docker Compose setup. |
+| **PostgreSQL** | Production alternative to MySQL. Full feature parity. |
+
+<Note>
+  SQLite stores data in a single file on disk (`user/database.db` by default). It is not suitable for high-traffic deployments or environments where you need concurrent write access.
+</Note>
+
+## What happens during setup
+
+When the bot starts for the first time, it:
+
+1. Reads environment variables from your `.env` file or shell environment
+2. Copies the correct Prisma schema for your chosen database provider
+3. Runs `prisma migrate deploy` to create or update the database schema
+4. Starts the bot and its built-in web dashboard
+
+The web dashboard runs on port `8169` by default and is used to configure the bot per guild.
+
+## Next steps
+
+Pick an installation method to continue:
+
+<CardGroup cols={2}>
+  <Card title="Docker installation" icon="docker" href="/self-hosting/installation/docker">
+    Recommended for most users. Get started quickly with Docker Compose.
+  </Card>
+  <Card title="Manual installation" icon="terminal" href="/self-hosting/installation/manual">
+    For users who prefer to manage Node.js directly or need a custom setup.
+  </Card>
+</CardGroup>

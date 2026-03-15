@@ -1,0 +1,40 @@
+---
+title: "Features overview"
+description: "A summary of everything Discord Tickets can do, from ticket lifecycle management to internationalisation."
+---
+
+Discord Tickets is built around a modern Discord experience — slash commands, buttons, select menus, and modals — while keeping full control in the hands of server administrators. Every feature described here is available in the self-hosted bot at no cost.
+
+<CardGroup cols={2}>
+  <Card title="Tickets" icon="ticket" href="/features/tickets">
+    Private ticket channels with pre-ticket questions, topics, claiming, priorities, and a structured close flow.
+  </Card>
+  <Card title="Categories" icon="folder" href="/features/categories">
+    Group tickets by purpose with per-category settings: staff roles, questions, cooldowns, and opening hours.
+  </Card>
+  <Card title="Tags" icon="tag" href="/features/tags">
+    Pre-configured responses staff can send instantly with a single command to handle common questions.
+  </Card>
+  <Card title="Transcripts" icon="file-text" href="/features/transcripts">
+    Messages are stored in the database and exported as formatted transcript files on demand.
+  </Card>
+  <Card title="Automation" icon="clock" href="/features/automation">
+    Stale ticket detection automatically warns users and closes inactive tickets without staff intervention.
+  </Card>
+  <Card title="Statistics" icon="chart-bar" href="/features/statistics">
+    Track response times, resolution times, and ratings across staff members and categories.
+  </Card>
+  <Card title="Internationalisation" icon="globe" href="/features/i18n">
+    28 supported locales. Bot responses automatically match each user's Discord language setting.
+  </Card>
+</CardGroup>
+
+## Key differentiators
+
+**Open-source and self-hosted.** Discord Tickets is licensed under GPL-3.0. You own your data. Nothing is sent to a third-party service except anonymous aggregate statistics (which you can disable).
+
+**Modern Discord UX.** Tickets are created with panel buttons or slash commands, categories are selected from dropdown menus, and pre-ticket questions are collected through Discord modals. No external forms or websites required to open a ticket.
+
+**Per-user localisation.** Rather than applying a single guild language to everyone, the bot uses each user's own Discord locale setting for responses, while the server has its own default locale for shared messages.
+
+**No message scraping.** Transcripts are built from messages saved to the database in real time, not scraped from Discord's API after the fact. This means transcripts are accurate even if Discord purges old messages.

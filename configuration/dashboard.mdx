@@ -1,0 +1,71 @@
+---
+title: "Dashboard"
+description: "The web-based settings dashboard for configuring Discord Tickets per guild."
+---
+
+Discord Tickets includes a built-in web dashboard (provided by the `@discord-tickets/settings` package) that lets server administrators configure every aspect of the bot through a browser — no command-line interaction required after initial setup.
+
+The dashboard is served directly by the bot's HTTP server and is accessible at the URL you set for `HTTP_EXTERNAL`.
+
+## Accessing the dashboard
+
+<Steps>
+  <Step title="Open the dashboard URL">
+    Navigate to your `HTTP_EXTERNAL` URL in a browser — for example, `https://tickets.example.com`.
+  </Step>
+  <Step title="Log in with Discord">
+    Click **Login** to authenticate via Discord OAuth2. The bot requests the `identify` and `guilds` scopes to confirm your identity and determine which servers you share with the bot.
+  </Step>
+  <Step title="Select a guild">
+    After logging in, you are redirected to a guild selector. Choose the server you want to configure.
+
+    <Note>Only guilds where you have the **Manage Server** permission (or are the server owner) are shown with admin access. Superusers can access all guilds regardless of their membership or role.</Note>
+  </Step>
+  <Step title="Configure your settings">
+    Use the sidebar to navigate between the settings sections described below.
+  </Step>
+</Steps>
+
+## What you can configure
+
+### Guild settings
+
+General settings that apply to the entire server, including:
+
+- Bot language and locale
+- Embed colors (primary, success, error)
+- Ticket archive and transcript settings
+- Feedback and rating configuration
+- Working hours and auto-close behaviour
+
+### Categories
+
+Ticket categories define how tickets are organised and routed. For each category you can:
+
+- Set a name, description, and emoji
+- Choose or create a Discord channel category
+- Assign staff roles that can see and manage tickets in this category
+- Configure required roles for users to open a ticket
+- Add intake questions presented to users when they open a ticket
+- Set a custom channel name pattern (default: `ticket-{num}`)
+
+<Tip>You can create multiple categories to separate ticket types — for example, "Support", "Billing", and "Appeals".</Tip>
+
+### Tags
+
+Tags are pre-written responses that staff can send inside a ticket channel with a single command. Use them to answer common questions quickly without typing the same reply repeatedly.
+
+For each tag you can set:
+
+- Tag name (used with the `/tag` command)
+- Response content
+
+### Panels
+
+Panels are embeds posted in a Discord channel with buttons that users click to open a ticket. Configure panel embeds, button labels, and which categories each button creates a ticket in.
+
+## Admin authentication
+
+Some actions — such as creating a category and automatically setting Discord application command permissions — require the `applications.commands.permissions.update` OAuth2 scope. When this elevated scope is needed, the dashboard prompts you to re-authenticate with the additional permission.
+
+<Info>The dashboard uses JWT tokens stored in a browser cookie. Tokens expire according to the OAuth2 session lifetime. You can force all tokens to expire immediately by setting the `INVALIDATE_TOKENS` environment variable.</Info>

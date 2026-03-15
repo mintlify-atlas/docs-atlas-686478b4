@@ -1,0 +1,197 @@
+---
+title: "Docker Installation"
+description: "Deploy Discord Tickets using Docker Compose — the recommended installation method for most self-hosters."
+---
+
+Docker is the recommended way to run Discord Tickets in production. The official `docker-compose.yml` bundles the bot together with a MySQL 8 database, so you don't need to install or configure a database separately.
+
+<Steps>
+
+  <Step title="Install Docker and Docker Compose">
+    Make sure Docker Engine and the Compose plugin are installed on your server.
+
+    ```bash
+    docker --version
+    docker compose version
+    ```
+
+    If either command fails, follow the official [Docker installation guide](https://docs.docker.com/engine/install/) for your operating system.
+  </Step>
+
+  <Step title="Create a Discord application">
+    1. Go to [discord.com/developers/applications](https://discord.com/developers/applications) and click **New Application**.
+    2. Name your application and click **Create**.
+    3. Go to the **Bot** tab and click **Add Bot**.
+    4. Copy the **bot token** — you'll need it for `DISCORD_TOKEN`.
+    5. Go to the **OAuth2** tab. Copy the **Client Secret** — you'll need it for `DISCORD_SECRET`.
+    6. Under **OAuth2 → Redirects**, add your external URL with `/auth/callback` appended (e.g. `http://your-server-ip:8169/auth/callback`).
+
+    <Note>
+      Enable the **Server Members Intent** and **Message Content Intent** on the Bot tab, or the bot will not function correctly.
+    </Note>
+  </Step>
+
+  <Step title="Download docker-compose.yml">
+    Download the official Compose file from the repository:
+
+    ```bash
+    curl -O https://raw.githubusercontent.com/discord-tickets/bot/main/docker-compose.yml
+    ```
+
+    Or create it manually with the following content:
+
+    ```yaml docker-compose.yml
+    ## HEADS UP!
+    # You should read this compose file IN FULL before deploying!
+    # Not setting environment variables properly could cause performance/stability issues or severe security vulnerabilities!
+    # Read https://discordtickets.app/self-hosting/configuration so that you know what everything means! It's worth it!
+
+    version: "3.9"
+
+    services:
+      mysql:
+        image: mysql:8
+        restart: unless-stopped
+        hostname: mysql
+        networks:
+          - discord-tickets
+        volumes:
+          - tickets-mysql:/var/lib/mysql
+        environment:
+          MYSQL_DATABASE: tickets
+          MYSQL_PASSWORD: insecure # change this to a secure password
+          MYSQL_ROOT_PASSWORD: insecure # change this to a (different) secure password
+          MYSQL_USER: tickets
+
+      bot:
+        image: eartharoid/discord-tickets:4.0
+        depends_on:
+          - mysql
+        restart: unless-stopped
+        hostname: bot
+        networks:
+          - discord-tickets
+        ports:
+          - 8169:8169
+        volumes:
+          - tickets-bot:/home/container/user
+          - /etc/timezone:/etc/timezone:ro
+          - /etc/localtime:/etc/localtime:ro
+        tty: true
+        stdin_open: true
+        environment:
+          DB_CONNECTION_URL: mysql://tickets:insecure@mysql/tickets
+          DISABLE_ENCRYPTION: "false"
+          DISCORD_SECRET: # required
+          DISCORD_TOKEN: # required
+          ENCRYPTION_KEY: # required
+          DB_PROVIDER: mysql
+          HTTP_EXTERNAL: http://127.0.0.1:8169
+          HTTP_HOST: 0.0.0.0
+          HTTP_INTERNAL:
+          HTTP_PORT: 8169
+          HTTP_TRUST_PROXY: "false"
+          INVALIDATE_TOKENS:
+          OVERRIDE_ARCHIVE: null
+          PUBLIC_BOT: "false"
+          PUBLISH_COMMANDS: "false"
+          SUPER: 319467558166069248
+
+    networks:
+      discord-tickets:
+
+    volumes:
+      tickets-mysql:
+      tickets-bot:
+    ```
+
+    <Warning>
+      Change **both** `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` to secure, unique passwords before starting. Update `DB_CONNECTION_URL` to match whatever you set for `MYSQL_PASSWORD`. The default value `insecure` is not safe for production.
+    </Warning>
+  </Step>
+
+  <Step title="Configure environment variables">
+    Edit the `environment` section of the `bot` service in `docker-compose.yml`. The required values are:
+
+    | Variable | Description |
+    |----------|-------------|
+    | `DB_CONNECTION_URL` | MySQL connection string. Update the password to match `MYSQL_PASSWORD`. |
+    | `DB_PROVIDER` | Set to `mysql`. |
+    | `DISCORD_SECRET` | OAuth2 client secret from the Discord developer portal. |
+    | `DISCORD_TOKEN` | Bot token from the Discord developer portal. |
+    | `ENCRYPTION_KEY` | A random key at least 48 characters long. Generate one in the next step. |
+    | `HTTP_EXTERNAL` | The full URL (with port) that users reach your bot's dashboard from. |
+    | `SUPER` | Your Discord user ID. Grants superuser access to the bot settings. |
+
+    <Note>
+      `HTTP_EXTERNAL` must be the URL your browser uses to reach the dashboard — not `localhost` unless you are testing locally. For example: `http://203.0.113.10:8169` or `https://tickets.example.com`.
+    </Note>
+  </Step>
+
+  <Step title="Generate an encryption key">
+    The `ENCRYPTION_KEY` must be at least 48 characters long. You can generate one with `openssl`:
+
+    ```bash
+    openssl rand -hex 24
+    ```
+
+    Or, if you have Node.js available:
+
+    ```bash
+    npm run keygen
+    ```
+
+    Copy the output and set it as the value of `ENCRYPTION_KEY` in your Compose file.
+
+    <Warning>
+      Keep your encryption key safe. If you lose it, most of the data stored in the database will become unreadable. Back it up alongside your database.
+    </Warning>
+  </Step>
+
+  <Step title="Start the bot">
+    Start all services in the background:
+
+    ```bash
+    docker compose up -d
+    ```
+
+    Check the logs to make sure everything started correctly:
+
+    ```bash
+    docker compose logs -f bot
+    ```
+
+    The bot is ready when you see it connect to Discord and the web dashboard becomes available at the URL you set for `HTTP_EXTERNAL`.
+  </Step>
+
+  <Step title="Complete setup via the dashboard">
+    Open `HTTP_EXTERNAL` in your browser (e.g. `http://your-server-ip:8169`). Log in with your Discord account.
+
+    Because your Discord user ID is set as `SUPER`, you have superuser access and can configure the bot for any guild it is in.
+
+    Invite the bot to your Discord server and use the dashboard to create ticket categories and configure per-guild settings.
+  </Step>
+
+</Steps>
+
+## Managing the containers
+
+```bash
+# Stop all services
+docker compose down
+
+# Restart the bot
+docker compose restart bot
+
+# View real-time logs
+docker compose logs -f bot
+
+# Pull the latest image and restart
+docker compose pull && docker compose up -d
+```
+
+## Next steps
+
+- [Configuration reference](/self-hosting/configuration) — full list of environment variables
+- [Database guide](/self-hosting/database) — backup and database management
+- [Updating](/self-hosting/updating) — how to update to newer versions

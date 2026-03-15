@@ -1,0 +1,90 @@
+---
+title: "Permissions"
+description: "Overview of Discord permissions the bot requires and how staff access is determined."
+---
+
+## Bot permissions
+
+When inviting Discord Tickets to your server, the following Discord permissions are requested (permission integer `268561488`):
+
+| Permission | Why it's needed |
+|---|---|
+| Manage Channels | Create and configure ticket channels and category channels |
+| Manage Roles | Set permission overwrites on ticket channels |
+| Read Messages / View Channels | See ticket channels |
+| Send Messages | Send messages inside tickets |
+| Embed Links | Send rich embeds (e.g. ticket opened confirmation) |
+| Attach Files | Send files inside tickets |
+| Read Message History | Access earlier messages in a ticket |
+| Use Application Commands | Register and use slash commands |
+
+<Note>The bot does not require the **Administrator** permission. Granting it is not recommended. The specific permissions above are sufficient for all bot features.</Note>
+
+## Ticket channel permissions
+
+When a ticket channel is created, Discord Tickets automatically sets the following permission overwrites:
+
+- **@everyone** — `ViewChannel` denied
+- **Bot user** — `ViewChannel`, `ReadMessageHistory`, `SendMessages`, `EmbedLinks`, `AttachFiles` allowed
+- **Each staff role** for the category — `ViewChannel`, `ReadMessageHistory`, `SendMessages`, `EmbedLinks`, `AttachFiles` allowed
+- **Ticket author** — `ViewChannel`, `SendMessages` allowed (added when the ticket is created)
+
+This ensures that only the ticket author and relevant staff can see a ticket channel.
+
+## Permission levels
+
+Discord Tickets uses five privilege levels to determine what each user can do:
+
+| Level | Name | Who qualifies |
+|---|---|---|
+| `4` | Operator (Super) | User ID is listed in the `SUPER` environment variable |
+| `3` | Guild owner | User owns the Discord server |
+| `2` | Guild admin | User has the **Manage Server** Discord permission |
+| `1` | Guild staff | User has a staff role assigned to at least one ticket category |
+| `0` | Guild member | Any member of the guild |
+| `-1` | None | User is not a member of the guild |
+
+### How `isStaff` works
+
+The `isStaff` check (used internally to gate staff-only commands and actions) returns `true` if any of the following are true:
+
+1. The user's ID is in the `SUPER` list (superusers are always staff in every guild).
+2. The user has the **Manage Server** Discord permission in the guild.
+3. The user holds at least one role that is configured as a staff role on any ticket category in that guild.
+
+```
+isStaff logic (src/lib/users.js):
+  if supers.includes(userId) → true
+  if member.permissions has ManageGuild → true
+  if member has any role in the guild's staff roles cache → true
+  otherwise → false
+```
+
+## Staff roles
+
+Staff roles are configured per category in the [dashboard](/configuration/dashboard). A role marked as a staff role for a given category gains:
+
+- Access to all ticket channels in that category
+- Ability to use staff commands (`/claim`, `/release`, `/move`, `/force-close`, etc.)
+- Automatic Discord application command permission updates when the category is created or edited
+
+<Tip>A user with staff roles in one category is not automatically staff in another category. Assign roles to each category separately.</Tip>
+
+## Command access
+
+Commands are gated by privilege level:
+
+| Command | Minimum level |
+|---|---|
+| `/new` | Guild member (`0`) |
+| `/close` | Guild member (`0`) for their own ticket; staff (`1`) for others |
+| `/add`, `/remove` | Guild member (`0`) for their own ticket |
+| `/tag` | Guild staff (`1`) |
+| `/claim`, `/release` | Guild staff (`1`) |
+| `/move` | Guild staff (`1`) |
+| `/force-close` | Guild staff (`1`) |
+| `/transcript` | Guild staff (`1`) |
+| `/priority` | Guild staff (`1`) |
+| Dashboard access | Guild admin (`2`) or superuser (`4`) |
+
+<Info>Discord application command permissions are set automatically when a category is created so that staff-only commands are restricted to the appropriate roles at the Discord level.</Info>

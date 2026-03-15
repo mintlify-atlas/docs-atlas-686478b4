@@ -1,0 +1,135 @@
+---
+title: "Database"
+description: "Supported databases, connection string formats, backup strategies, and migration information for Discord Tickets."
+---
+
+Discord Tickets uses [Prisma ORM](https://www.prisma.io/) to interact with the database. Prisma handles schema management and migrations automatically on startup. You choose the database provider with the `DB_PROVIDER` environment variable.
+
+## Supported databases
+
+| Database       | `DB_PROVIDER` value | Version  | Recommended use |
+|----------------|---------------------|----------|-----------------|
+| MySQL          | `mysql`             | 8        | Production (default in Docker) |
+| PostgreSQL     | `postgresql`        | Any modern | Production alternative |
+| SQLite         | `sqlite`            | —        | Development or very small deployments |
+
+### When to use each
+
+**SQLite** stores data in a single file and requires no separate database server. It is convenient for development and testing, but it is not suitable for production workloads with concurrent writes or high ticket volume.
+
+**MySQL 8** is the default for the Docker Compose setup and is the most tested option for production. Use it when you want a well-supported, battle-tested database.
+
+**PostgreSQL** is a production-grade alternative to MySQL with full feature parity. Use it if you already run a PostgreSQL server or prefer it for operational reasons.
+
+## Connection string format
+
+Set `DB_CONNECTION_URL` to the connection string for your database. This variable is required for MySQL and PostgreSQL. For SQLite it is optional — if not set, the bot defaults to `user/database.db` relative to the working directory.
+
+<Tabs>
+  <Tab title="MySQL">
+    ```env
+    DB_PROVIDER=mysql
+    DB_CONNECTION_URL=mysql://USER:PASSWORD@HOST:PORT/DATABASE
+    ```
+
+    Example (Docker Compose internal hostname):
+
+    ```env
+    DB_CONNECTION_URL=mysql://tickets:yourpassword@mysql/tickets
+    ```
+
+    <Note>
+      MySQL requires a `SHADOW_DATABASE_URL` for some migration scenarios. If you encounter migration errors, create a second database (e.g. `tickets_shadow`) and set `SHADOW_DATABASE_URL` to its connection string.
+    </Note>
+  </Tab>
+  <Tab title="PostgreSQL">
+    ```env
+    DB_PROVIDER=postgresql
+    DB_CONNECTION_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE
+    ```
+
+    Example:
+
+    ```env
+    DB_CONNECTION_URL=postgresql://tickets:yourpassword@localhost:5432/tickets
+    ```
+  </Tab>
+  <Tab title="SQLite">
+    ```env
+    DB_PROVIDER=sqlite
+    # DB_CONNECTION_URL is optional for SQLite
+    # Defaults to user/database.db in the working directory
+    DB_CONNECTION_URL=file:/absolute/path/to/database.db
+    ```
+  </Tab>
+</Tabs>
+
+## Migrations
+
+Database migrations run automatically during startup via `prisma migrate deploy`. You do not need to run migrations manually.
+
+The migration process:
+
+1. On `npm install` (or Docker startup), the post-install script copies the correct Prisma schema for your `DB_PROVIDER` from `db/<provider>/` to `prisma/`.
+2. `prisma generate` updates the Prisma client.
+3. `prisma migrate deploy` applies any pending migrations to the database.
+
+<Warning>
+  Migrations are applied in sequence and cannot be automatically reversed. Always back up your database before updating the bot.
+</Warning>
+
+## Backups
+
+Regular backups are your responsibility. There is no built-in automatic backup feature.
+
+<Tabs>
+  <Tab title="MySQL">
+    Dump the database with `mysqldump`:
+
+    ```bash
+    # Local installation
+    mysqldump -u tickets -p tickets > backup-$(date +%Y%m%d).sql
+
+    # Docker Compose
+    docker compose exec mysql mysqldump -u tickets -p tickets > backup-$(date +%Y%m%d).sql
+    ```
+
+    Restore from a dump:
+
+    ```bash
+    mysql -u tickets -p tickets < backup-20240101.sql
+    ```
+  </Tab>
+  <Tab title="PostgreSQL">
+    Dump the database with `pg_dump`:
+
+    ```bash
+    pg_dump -U tickets tickets > backup-$(date +%Y%m%d).sql
+    ```
+
+    Restore from a dump:
+
+    ```bash
+    psql -U tickets tickets < backup-20240101.sql
+    ```
+  </Tab>
+  <Tab title="SQLite">
+    Copy the database file:
+
+    ```bash
+    cp user/database.db backup-$(date +%Y%m%d).db
+    ```
+
+    The database file is located at `user/database.db` by default (or wherever `DB_CONNECTION_URL` points).
+  </Tab>
+</Tabs>
+
+## Prisma Studio
+
+You can inspect and manually edit the database contents using Prisma Studio:
+
+```bash
+npm run studio
+```
+
+This opens a visual database browser in your browser at `http://localhost:5555`. Use it with caution — modifying data directly can corrupt the bot's state.

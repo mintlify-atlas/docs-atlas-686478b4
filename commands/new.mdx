@@ -1,0 +1,57 @@
+---
+title: "/new — Create a ticket"
+description: "Open a new support ticket in your server using the /new slash command or the message and user context menu shortcuts."
+---
+
+Use `/new` to open a new ticket. The bot guides you through category selection and any configured questions before creating a private channel.
+
+## Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `references` | String | No | The number of a related ticket. Autocomplete shows your previous tickets. |
+
+## How it works
+
+<Steps>
+  <Step title="Run the command">
+    Type `/new` in any channel. Optionally provide a `references` value to link this ticket to a previous one.
+  </Step>
+  <Step title="Select a category">
+    If the server has more than one ticket category, a dropdown menu appears. Choose the category that best fits your request.
+  </Step>
+  <Step title="Answer questions">
+    If the chosen category has questions configured, a modal or follow-up prompts you for answers. These are stored with the ticket.
+  </Step>
+  <Step title="Ticket channel created">
+    A private channel is created and you receive a confirmation. The channel is visible only to you, the staff roles for that category, and anyone later added with `/add`.
+  </Step>
+</Steps>
+
+## Example
+
+```
+/new
+```
+
+```
+/new references:42
+```
+
+The `references` option accepts autocomplete suggestions drawn from your existing tickets. Typing a number filters the list.
+
+## Context menu shortcuts
+
+You can also create a ticket without typing a command:
+
+- **Create ticket from message** — Right-click any message and select **Apps → Create ticket from message**. The new ticket will reference that message.
+- **Create ticket for user** (staff only) — Right-click any server member and select **Apps → Create ticket for user**. The bot sends the user a prompt with a button to create the ticket themselves.
+
+<Note>
+  The **Create ticket for user** context menu command is restricted to staff members. Regular members will receive an error if they attempt to use it.
+</Note>
+
+## Related
+
+- [/close — Close a ticket](/commands/close)
+- [/tickets — List tickets](/commands/other)

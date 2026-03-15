@@ -1,0 +1,101 @@
+---
+title: "Quickstart"
+description: "Choose how you want to run Discord Tickets and be up and running in minutes."
+---
+
+There are three ways to get started with Discord Tickets. Pick the path that fits your needs.
+
+<CardGroup cols={3}>
+  <Card title="Public Bot" icon="bolt" href="/getting-started/public-bot">
+    Add the shared public bot to your server instantly — no setup required.
+  </Card>
+  <Card title="Managed Hosting" icon="cloud" href="/getting-started/managed">
+    Get your own dedicated bot instance hosted by the developer.
+  </Card>
+  <Card title="Self-Hosted" icon="server" href="/self-hosting/overview">
+    Run the bot on your own infrastructure with full control.
+  </Card>
+</CardGroup>
+
+---
+
+## Self-hosted quick start (Docker)
+
+Docker is the recommended and quickest way to self-host Discord Tickets. For a full walkthrough, see the [Docker installation guide](/self-hosting/installation/docker). If you prefer to run the bot directly with Node.js, see the [manual installation guide](/self-hosting/installation/manual).
+
+### Prerequisites
+
+- [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/) installed
+- A Discord application with a bot token — create one at the [Discord Developer Portal](https://discord.com/developers/applications)
+- A Discord OAuth2 client secret from the same application
+- An encryption key (at least 48 characters); generate one with `npm run keygen` after cloning the repository
+
+<Steps>
+  <Step title="Download the Compose file">
+    Download `docker-compose.yml` from the repository:
+
+    ```bash
+    curl -O https://raw.githubusercontent.com/discord-tickets/bot/main/docker-compose.yml
+    ```
+  </Step>
+
+  <Step title="Configure environment variables">
+    Open `docker-compose.yml` and fill in the required environment variables under the `bot` service. The table below describes each one.
+
+    | Variable | Required | Description |
+    |---|---|---|
+    | `DISCORD_TOKEN` | Yes | Your Discord bot token |
+    | `DISCORD_SECRET` | Yes | Your Discord application's OAuth2 client secret |
+    | `ENCRYPTION_KEY` | Yes | Random string of at least 48 characters used to encrypt sensitive data |
+    | `DB_PROVIDER` | Yes | Database driver: `mysql`, `postgresql`, or `sqlite` |
+    | `DB_CONNECTION_URL` | Yes (unless `sqlite`) | Full database connection URL |
+    | `HTTP_EXTERNAL` | Yes | Publicly accessible URL of the bot's HTTP server (e.g. `http://your-server-ip:8169`) |
+    | `HTTP_HOST` | Yes | Address the HTTP server binds to (use `0.0.0.0` to bind on all interfaces) |
+    | `HTTP_PORT` | Yes | Port the HTTP server listens on (default `8169`) |
+
+    <Warning>
+      Change the default MySQL passwords (`insecure`) in `docker-compose.yml` before deploying. Use strong, unique passwords for both `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD`, and update `DB_CONNECTION_URL` to match.
+    </Warning>
+
+    The compose file ships with a MySQL 8 service pre-configured. If you want to use PostgreSQL or SQLite instead, update `DB_PROVIDER` and `DB_CONNECTION_URL` accordingly and remove or replace the `mysql` service.
+  </Step>
+
+  <Step title="Start the bot">
+    ```bash
+    docker compose up -d
+    ```
+
+    Docker pulls the `eartharoid/discord-tickets:4.0` image, starts the database, and launches the bot. Check the logs to confirm everything started cleanly:
+
+    ```bash
+    docker compose logs -f bot
+    ```
+  </Step>
+
+  <Step title="Invite the bot and open the dashboard">
+    Invite your bot to your Discord server using the OAuth2 URL from the Developer Portal (requires the `bot` and `applications.commands` scopes).
+
+    Once the bot is online, navigate to `HTTP_EXTERNAL` in your browser to open the settings dashboard and finish configuring your server.
+  </Step>
+</Steps>
+
+<Tip>
+  Set `HTTP_TRUST_PROXY` to `true` if you are running the bot behind a reverse proxy such as Nginx or Caddy.
+</Tip>
+
+### Next steps
+
+<CardGroup cols={2}>
+  <Card title="Full Docker guide" icon="docker" href="/self-hosting/installation/docker">
+    Complete walkthrough including reverse proxy setup and volume management.
+  </Card>
+  <Card title="Manual installation" icon="terminal" href="/self-hosting/installation/manual">
+    Install and run the bot directly with Node.js ≥ 18.
+  </Card>
+  <Card title="Configuration reference" icon="sliders" href="/self-hosting/configuration">
+    Full reference for all environment variables and configuration options.
+  </Card>
+  <Card title="Dashboard" icon="gauge" href="/configuration/dashboard">
+    Learn how to configure categories, panels, and more from the web dashboard.
+  </Card>
+</CardGroup>

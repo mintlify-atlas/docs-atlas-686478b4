@@ -1,0 +1,634 @@
+---
+title: "Admin"
+description: "Admin-only endpoints for managing guild settings, categories, tags, tickets, and data import/export."
+---
+
+<Note>
+  All endpoints on this page require the authenticated user to have a privilege level of **2 or higher** (guild admin or owner) in the target guild. They also require the `applications.commands.permissions.update` OAuth2 scope — or the use of a service token — in addition to standard authentication.
+</Note>
+
+---
+
+## Guilds
+
+### GET /api/admin/guilds
+
+Returns the list of guilds where the authenticated user is an **owner or has Manage Server permission**, regardless of whether the bot is installed. Includes a flag indicating whether the bot is present.
+
+**Authentication required**: Yes
+
+#### Response
+
+An array of partial guild objects.
+
+<ResponseField name="id" type="string">
+  Discord guild snowflake ID.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Guild name.
+</ResponseField>
+
+<ResponseField name="logo" type="string | null">
+  Guild icon URL, or `null`.
+</ResponseField>
+
+<ResponseField name="added" type="boolean">
+  `true` if the bot is currently installed in this guild.
+</ResponseField>
+
+---
+
+### GET /api/admin/guilds/:guild
+
+Returns detailed statistics and metadata for a specific guild.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Path parameters
+
+<ParamField path="guild" type="string" required>
+  Discord guild snowflake ID.
+</ParamField>
+
+#### Response
+
+<ResponseField name="id" type="string">
+  Guild snowflake ID.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Guild name.
+</ResponseField>
+
+<ResponseField name="logo" type="string | null">
+  Guild icon URL.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO 8601 timestamp of when the guild record was first created in the database.
+</ResponseField>
+
+<ResponseField name="stats" type="object">
+  Guild-level statistics.
+  <Expandable title="stats properties">
+    <ResponseField name="tickets" type="number">
+      Total number of tickets ever created in this guild.
+    </ResponseField>
+    <ResponseField name="tags" type="number">
+      Number of configured tags.
+    </ResponseField>
+    <ResponseField name="avgRating" type="string">
+      Average feedback rating formatted to one decimal place (e.g. `"4.2"`).
+    </ResponseField>
+    <ResponseField name="avgResponseTime" type="string">
+      Average first-response time as a human-readable string (e.g. `"5m"`).
+    </ResponseField>
+    <ResponseField name="avgResolutionTime" type="string">
+      Average ticket resolution time as a human-readable string.
+    </ResponseField>
+    <ResponseField name="categories" type="array">
+      Per-category ticket counts.
+      <Expandable title="category properties">
+        <ResponseField name="id" type="number">
+          Category ID.
+        </ResponseField>
+        <ResponseField name="name" type="string">
+          Category name.
+        </ResponseField>
+        <ResponseField name="tickets" type="number">
+          Number of tickets in this category.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+### DELETE /api/admin/guilds/:guild
+
+Resets all guild settings to their defaults by deleting and recreating the guild record. This is a **destructive action** — all categories, tags, and tickets associated with the guild will be permanently deleted.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Path parameters
+
+<ParamField path="guild" type="string" required>
+  Discord guild snowflake ID.
+</ParamField>
+
+#### Response
+
+Returns `true` on success.
+
+---
+
+## Settings
+
+### GET /api/admin/guilds/:guild/settings
+
+Returns the raw guild settings record from the database.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Response
+
+The full `Guild` database record. Key fields include:
+
+<ResponseField name="id" type="string">
+  Guild snowflake ID.
+</ResponseField>
+
+<ResponseField name="locale" type="string">
+  Bot locale for this guild (e.g. `"en-GB"`).
+</ResponseField>
+
+<ResponseField name="primaryColour" type="string">
+  Hex colour used for embeds (e.g. `"#009999"`).
+</ResponseField>
+
+<ResponseField name="errorColour" type="string">
+  Colour name or hex for error embeds.
+</ResponseField>
+
+<ResponseField name="successColour" type="string">
+  Colour name or hex for success embeds.
+</ResponseField>
+
+<ResponseField name="footer" type="string | null">
+  Custom footer text shown in bot embeds.
+</ResponseField>
+
+<ResponseField name="logChannel" type="string | null">
+  Discord channel snowflake ID for the admin log channel.
+</ResponseField>
+
+<ResponseField name="autoClose" type="number">
+  Duration in milliseconds after which inactive tickets are automatically closed.
+</ResponseField>
+
+<ResponseField name="archive" type="boolean">
+  Whether message archiving is enabled.
+</ResponseField>
+
+<ResponseField name="claimButton" type="boolean">
+  Whether a claim button is shown in tickets.
+</ResponseField>
+
+<ResponseField name="closeButton" type="boolean">
+  Whether a close button is shown in tickets.
+</ResponseField>
+
+<ResponseField name="workingHours" type="array">
+  Working hours configuration — an array starting with a timezone string followed by time ranges for each day of the week.
+</ResponseField>
+
+<ResponseField name="blocklist" type="array">
+  Array of Discord user IDs blocked from creating tickets.
+</ResponseField>
+
+<ResponseField name="autoTag" type="array">
+  Auto-tag rules configuration.
+</ResponseField>
+
+<ResponseField name="staleAfter" type="number | null">
+  Duration in milliseconds after which inactive tickets are marked stale.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO 8601 timestamp of when the guild record was created.
+</ResponseField>
+
+---
+
+### PATCH /api/admin/guilds/:guild/settings
+
+Partially updates guild settings. The `id` and `createdAt` fields are ignored if included in the request body.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Request body
+
+Any subset of the guild settings fields listed in `GET /api/admin/guilds/:guild/settings`. Colour fields (`errorColour`, `primaryColour`, `successColour`) must be a valid hex value (e.g. `#ff0000`) or a named Discord.js colour.
+
+#### Response
+
+The updated guild settings record (same shape as the `GET` response).
+
+---
+
+## Guild data
+
+### GET /api/admin/guilds/:guild/data
+
+Reads an arbitrary property from the live Discord.js guild object in the bot's cache. Useful for retrieving guild metadata (channels, roles, etc.) that is not stored in the database.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Query parameters
+
+<ParamField query="query" type="string" required>
+  Dot-notation path into the Discord.js `Guild` object (e.g. `channels.cache.size`, `roles.cache`). Returns `{}` if the query is omitted or the path does not resolve.
+</ParamField>
+
+#### Response
+
+The value at the requested path within the guild object.
+
+---
+
+## Problems
+
+### GET /api/admin/guilds/:guild/problems
+
+Returns a list of configuration problems detected for the guild (e.g. missing bot permissions in the log channel).
+
+**Authentication required**: Yes (admin in guild)
+
+#### Response
+
+An array of problem objects. An empty array means no problems were found.
+
+<ResponseField name="id" type="string">
+  Machine-readable problem identifier (e.g. `logChannelMissingPermission`, `botPublic`).
+</ResponseField>
+
+<ResponseField name="permission" type="string">
+  The missing Discord permission name. Only present when `id` is `logChannelMissingPermission`.
+</ResponseField>
+
+---
+
+## Categories
+
+### GET /api/admin/guilds/:guild/categories
+
+Returns all ticket categories for the guild with per-category statistics.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Response
+
+An array of category objects.
+
+<ResponseField name="id" type="number">
+  Category ID.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Category name displayed to users.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Short description shown in menus.
+</ResponseField>
+
+<ResponseField name="emoji" type="string">
+  Emoji identifier for the category button/option.
+</ResponseField>
+
+<ResponseField name="image" type="string | null">
+  Optional image URL shown in the ticket opening embed.
+</ResponseField>
+
+<ResponseField name="discordCategory" type="string">
+  Discord category channel snowflake ID where ticket channels are created.
+</ResponseField>
+
+<ResponseField name="requiredRoles" type="array">
+  Array of Discord role IDs required to open a ticket in this category.
+</ResponseField>
+
+<ResponseField name="staffRoles" type="array">
+  Array of Discord role IDs that have staff access to tickets in this category.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO 8601 creation timestamp.
+</ResponseField>
+
+<ResponseField name="stats" type="object">
+  <Expandable title="stats properties">
+    <ResponseField name="avgRating" type="string">
+      Average feedback rating (one decimal place).
+    </ResponseField>
+    <ResponseField name="avgResponseTime" type="string">
+      Human-readable average first-response time.
+    </ResponseField>
+    <ResponseField name="avgResolutionTime" type="string">
+      Human-readable average resolution time.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+### POST /api/admin/guilds/:guild/categories
+
+Creates a new ticket category. If no `discordCategory` channel ID is provided, a new Discord category channel is created automatically with appropriate permission overwrites.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Request body
+
+<ParamField body="name" type="string" required>
+  Category name.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Short description.
+</ParamField>
+
+<ParamField body="emoji" type="string" required>
+  Emoji for the category.
+</ParamField>
+
+<ParamField body="staffRoles" type="array" required>
+  Array of Discord role IDs that act as staff for this category.
+</ParamField>
+
+<ParamField body="discordCategory" type="string">
+  Existing Discord category channel ID. If omitted, one is created automatically.
+</ParamField>
+
+<ParamField body="questions" type="array">
+  Modal questions to ask when a ticket is opened. Defaults to `[]`.
+</ParamField>
+
+#### Response
+
+The newly created category record.
+
+---
+
+### GET /api/admin/guilds/:guild/categories/:category
+
+Returns a single category including its questions.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Path parameters
+
+<ParamField path="guild" type="string" required>
+  Guild snowflake ID.
+</ParamField>
+
+<ParamField path="category" type="number" required>
+  Category ID.
+</ParamField>
+
+#### Response
+
+The category record with an array of `questions`.
+
+---
+
+### PATCH /api/admin/guilds/:guild/categories/:category
+
+Partially updates a category. Questions are upserted — existing questions matched by ID are updated, new questions are created.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Response
+
+The updated category record.
+
+---
+
+### DELETE /api/admin/guilds/:guild/categories/:category
+
+Deletes a category and all its questions. Returns the deleted category record.
+
+**Authentication required**: Yes (admin in guild)
+
+---
+
+### DELETE /api/admin/guilds/:guild/categories/:category/questions/:question
+
+Deletes a single question from a category.
+
+**Authentication required**: Yes (admin in guild)
+
+---
+
+## Tags
+
+### GET /api/admin/guilds/:guild/tags
+
+Returns all tags defined for the guild.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Response
+
+An array of tag objects.
+
+<ResponseField name="id" type="number">
+  Tag ID.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Tag name used to trigger it.
+</ResponseField>
+
+<ResponseField name="content" type="string">
+  The text content sent when the tag is used.
+</ResponseField>
+
+<ResponseField name="regex" type="string | null">
+  Optional regular expression that auto-triggers this tag when matched in a message.
+</ResponseField>
+
+<ResponseField name="guildId" type="string">
+  Guild the tag belongs to.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO 8601 creation timestamp.
+</ResponseField>
+
+---
+
+### POST /api/admin/guilds/:guild/tags
+
+Creates a new tag.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Request body
+
+<ParamField body="name" type="string" required>
+  Tag name.
+</ParamField>
+
+<ParamField body="content" type="string" required>
+  Tag content to send.
+</ParamField>
+
+<ParamField body="regex" type="string">
+  Optional regular expression for auto-triggering.
+</ParamField>
+
+#### Response
+
+The newly created tag record.
+
+---
+
+### GET /api/admin/guilds/:guild/tags/:tag
+
+Returns a single tag by ID.
+
+**Authentication required**: Yes (admin in guild)
+
+---
+
+### PATCH /api/admin/guilds/:guild/tags/:tag
+
+Partially updates a tag. The `id` and `createdAt` fields are ignored.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Response
+
+The updated tag record.
+
+---
+
+### DELETE /api/admin/guilds/:guild/tags/:tag
+
+Deletes a tag by ID.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Response
+
+The deleted tag record.
+
+---
+
+## Tickets (admin)
+
+### GET /api/admin/guilds/:guild/tickets
+
+Returns all tickets for a guild. Encrypted `topic` and `closedReason` fields are decrypted before being returned.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Query parameters
+
+<ParamField query="since" type="string">
+  Filter to tickets created at or after this time. Accepts a Unix timestamp (seconds) or an ISO 8601 date string.
+</ParamField>
+
+#### Response
+
+An array of ticket records. See [GET /api/guilds/:guild/tickets/@me](/api-reference/endpoints/tickets) for the ticket object shape. `topic` and `closedReason` are returned decrypted.
+
+---
+
+### GET /api/admin/guilds/:guild/tickets/:ticket
+
+Returns a single ticket with all related data, formatted as an export-ready JSON object.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Path parameters
+
+<ParamField path="guild" type="string" required>
+  Guild snowflake ID.
+</ParamField>
+
+<ParamField path="ticket" type="string" required>
+  Ticket ID (Discord channel snowflake).
+</ParamField>
+
+#### Response
+
+A ticket export object including:
+- `archivedChannels` — channels referenced in the ticket
+- `archivedMessages` — archived message history
+- `archivedRoles` — roles at time of archiving
+- `archivedUsers` — user profiles at time of archiving
+- `feedback` — user feedback/rating if provided
+- `questionAnswers` — answers to modal questions submitted when opening the ticket
+
+---
+
+## Panels
+
+### POST /api/admin/guilds/:guild/panels
+
+Sends a ticket panel (embed with buttons or select menu) to a Discord channel.
+
+**Authentication required**: Yes (admin in guild)
+
+#### Request body
+
+<ParamField body="type" type="string" required>
+  Panel type. One of `MESSAGE` (embed only), `BUTTON` (buttons per category), or `MENU` (select menu).
+</ParamField>
+
+<ParamField body="categories" type="array" required>
+  Array of category IDs to include. `MESSAGE` type requires exactly one category.
+</ParamField>
+
+<ParamField body="channel" type="string">
+  Discord channel snowflake ID to send the panel to. If omitted, a new `create-a-ticket` channel is created automatically.
+</ParamField>
+
+<ParamField body="title" type="string">
+  Optional embed title.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional embed description.
+</ParamField>
+
+<ParamField body="image" type="string">
+  Optional embed image URL.
+</ParamField>
+
+<ParamField body="thumbnail" type="string">
+  Optional embed thumbnail URL.
+</ParamField>
+
+#### Response
+
+Returns `true` on success, or a `400` error with human-readable messages for invalid emoji configurations.
+
+---
+
+## Export / Import
+
+### GET /api/admin/guilds/:guild/export
+
+Generates and streams a ZIP archive containing a full export of the guild's settings and ticket history.
+
+**Authentication required**: Yes (admin in guild)
+
+The ZIP file contains:
+- `icon.png` — the guild icon
+- `settings.json` — guild settings, categories, and tags
+- `tickets.jsonl` — one JSON object per line for each ticket with all archived data
+
+The response uses `Content-Type: application/zip` and includes a `Content-Disposition: attachment` header.
+
+<Warning>
+  Only one export can run per guild at a time. A concurrent request will receive `429 Too Many Requests`.
+</Warning>
+
+---
+
+### POST /api/admin/guilds/:guild/import
+
+Imports guild data from a ZIP archive previously created by the export endpoint. Accepts a `multipart/form-data` upload with a single file field.
+
+**Authentication required**: Yes (admin in guild)
+
+<Warning>
+  Importing will **delete all existing settings** for the guild before writing the imported data. This is irreversible.
+</Warning>
+
+The response is streamed as `text/html` with real-time progress log lines. Each line is an HTML `<p>` element with a colour-coded prefix (`[INFO]`, `[SUCCESS]`, `[WARN]`, `[ERROR]`).

@@ -1,0 +1,100 @@
+---
+title: "Updating"
+description: "How to update Discord Tickets to a newer version without losing data."
+---
+
+Discord Tickets follows [semantic versioning](https://semver.org/). Minor and patch updates are generally safe to apply without changes to your configuration. Major version updates may include breaking changes — always check the [CHANGELOG](https://github.com/discord-tickets/bot/blob/main/CHANGELOG.md) before upgrading.
+
+<Warning>
+  Back up your database before applying any update. Database migrations run automatically on startup and cannot be automatically reversed.
+</Warning>
+
+## Docker
+
+<Steps>
+
+  <Step title="Back up your database">
+    Before updating, dump your database to a safe location. For the MySQL container from the default Compose setup:
+
+    ```bash
+    docker compose exec mysql mysqldump -u tickets -p tickets > backup-$(date +%Y%m%d).sql
+    ```
+  </Step>
+
+  <Step title="Pull the latest image">
+    ```bash
+    docker compose pull
+    ```
+  </Step>
+
+  <Step title="Restart with the new image">
+    ```bash
+    docker compose up -d
+    ```
+
+    Docker Compose will recreate the `bot` container with the new image. Database migrations run automatically during startup.
+  </Step>
+
+  <Step title="Check the logs">
+    ```bash
+    docker compose logs -f bot
+    ```
+
+    Watch for any errors during startup. If the bot connects to Discord and the dashboard loads correctly, the update was successful.
+  </Step>
+
+</Steps>
+
+## Manual installation
+
+<Steps>
+
+  <Step title="Back up your database">
+    Back up your database using the appropriate tool for your provider before proceeding.
+  </Step>
+
+  <Step title="Pull the latest code">
+    ```bash
+    git pull
+    ```
+  </Step>
+
+  <Step title="Install updated dependencies and run migrations">
+    ```bash
+    npm install
+    ```
+
+    This reinstalls dependencies and automatically runs any new database migrations via the post-install script.
+  </Step>
+
+  <Step title="Restart the bot">
+    <Tabs>
+      <Tab title="Direct">
+        ```bash
+        npm start
+        ```
+      </Tab>
+      <Tab title="systemd">
+        ```bash
+        sudo systemctl restart discord-tickets
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+</Steps>
+
+## Checking for breaking changes
+
+Before updating, review the [CHANGELOG](https://github.com/discord-tickets/bot/blob/main/CHANGELOG.md) for the versions between your current version and the target version.
+
+Look for:
+
+- `BREAKING CHANGE` entries that may require configuration updates
+- New required environment variables
+- Renamed or removed environment variables
+- Database schema changes that may affect your workflow
+
+<Tip>
+  You can find the current version of your running instance in the startup logs or by checking `package.json` in the project root.
+</Tip>

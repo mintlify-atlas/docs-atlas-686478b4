@@ -1,0 +1,147 @@
+---
+title: "Tickets"
+description: "Retrieve tickets belonging to the currently authenticated user in a guild."
+---
+
+## GET /api/guilds/:guild/tickets/@me
+
+Returns all tickets in a guild that were **created by the currently authenticated user**.
+
+**Authentication required**: Yes (member of the guild)
+
+### Path parameters
+
+<ParamField path="guild" type="string" required>
+  The Discord guild snowflake ID.
+</ParamField>
+
+### Response
+
+An array of ticket objects from the database. Each object corresponds to a row in the `tickets` table.
+
+<ResponseField name="id" type="string">
+  Ticket ID (Discord channel snowflake).
+</ResponseField>
+
+<ResponseField name="number" type="number">
+  Sequential ticket number within the guild.
+</ResponseField>
+
+<ResponseField name="guildId" type="string">
+  The guild the ticket belongs to.
+</ResponseField>
+
+<ResponseField name="categoryId" type="number | null">
+  ID of the ticket category, or `null` if the category was deleted.
+</ResponseField>
+
+<ResponseField name="createdById" type="string">
+  Discord user ID of the member who opened the ticket.
+</ResponseField>
+
+<ResponseField name="claimedById" type="string | null">
+  Discord user ID of the staff member who claimed the ticket, or `null`.
+</ResponseField>
+
+<ResponseField name="closedById" type="string | null">
+  Discord user ID of the user who closed the ticket, or `null` if still open.
+</ResponseField>
+
+<ResponseField name="open" type="boolean">
+  Whether the ticket channel is currently open.
+</ResponseField>
+
+<ResponseField name="deleted" type="boolean">
+  Whether the ticket channel has been deleted from Discord.
+</ResponseField>
+
+<ResponseField name="topic" type="string | null">
+  Encrypted topic/subject of the ticket, or `null`.
+</ResponseField>
+
+<ResponseField name="closedReason" type="string | null">
+  Encrypted reason the ticket was closed, or `null`.
+</ResponseField>
+
+<ResponseField name="priority" type="string | null">
+  Ticket priority: `LOW`, `MEDIUM`, `HIGH`, or `null`.
+</ResponseField>
+
+<ResponseField name="openingMessageId" type="string">
+  Discord message snowflake ID of the opening message.
+</ResponseField>
+
+<ResponseField name="pinnedMessageIds" type="array">
+  Array of Discord message snowflake IDs that are pinned in the ticket.
+</ResponseField>
+
+<ResponseField name="messageCount" type="number | null">
+  Total number of archived messages, if archiving is enabled.
+</ResponseField>
+
+<ResponseField name="referencesTicketId" type="string | null">
+  ID of a ticket this ticket references, or `null`.
+</ResponseField>
+
+<ResponseField name="referencesMessageId" type="string | null">
+  ID of the message that referenced another ticket, or `null`.
+</ResponseField>
+
+<ResponseField name="firstResponseAt" type="string | null">
+  ISO 8601 timestamp of the first staff response, or `null` if no response yet.
+</ResponseField>
+
+<ResponseField name="lastMessageAt" type="string | null">
+  ISO 8601 timestamp of the most recent message in the ticket.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO 8601 timestamp when the ticket was created.
+</ResponseField>
+
+<ResponseField name="closedAt" type="string | null">
+  ISO 8601 timestamp when the ticket was closed, or `null` if still open.
+</ResponseField>
+
+### Error responses
+
+| Status | Condition |
+|---|---|
+| `401` | Not authenticated |
+| `403` | Authenticated user is not a member of the guild |
+| `404` | Guild not found |
+
+### Example
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  https://your-bot.example.com/api/guilds/123456789012345678/tickets/@me
+```
+
+```json
+[
+  {
+    "id": "987654321098765432",
+    "number": 42,
+    "guildId": "123456789012345678",
+    "categoryId": 1,
+    "createdById": "111222333444555666",
+    "claimedById": null,
+    "closedById": null,
+    "open": true,
+    "deleted": false,
+    "topic": null,
+    "closedReason": null,
+    "priority": null,
+    "openingMessageId": "987654321000000000",
+    "pinnedMessageIds": [],
+    "messageCount": null,
+    "referencesTicketId": null,
+    "referencesMessageId": null,
+    "firstResponseAt": null,
+    "lastMessageAt": "2024-01-15T10:30:00.000Z",
+    "createdAt": "2024-01-15T10:00:00.000Z",
+    "closedAt": null
+  }
+]
+```

@@ -1,0 +1,68 @@
+---
+title: "Managed Hosting"
+description: "Get your own dedicated Discord Tickets bot instance hosted by the developer — custom branding, no server needed."
+---
+
+Managed hosting gives you a **dedicated bot instance** with your own Discord application — meaning your own bot username, avatar, and branding — without having to manage any infrastructure yourself. The developer runs and maintains the server for you.
+
+## What's included
+
+- Your own Discord bot token and application — fully under your control
+- Custom bot username and avatar (your branding, not Discord Tickets')
+- No server, Docker, or command line required
+- All features available to self-hosted instances
+- Managed updates and uptime monitoring
+
+<Note>
+  Managed hosting and self-hosting run the same codebase. The difference is that with managed hosting the developer handles the infrastructure, whereas with self-hosting you are responsible for your own server, database, and deployments.
+</Note>
+
+## Pricing
+
+Pricing details and available plans are listed on the [managed hosting page](https://discordtickets.app/managed/). Plans are designed to be affordable for small communities and businesses alike.
+
+## Getting started
+
+<Steps>
+  <Step title="Review pricing and choose a plan">
+    Visit [discordtickets.app/managed/](https://discordtickets.app/managed/) to compare plans and find one that fits your needs.
+  </Step>
+
+  <Step title="Create a Discord application">
+    Go to the [Discord Developer Portal](https://discord.com/developers/applications) and create a new application. This will be your bot — you own it and control the branding.
+
+    1. Click **New Application** and give it a name.
+    2. Navigate to the **Bot** tab and click **Add Bot**.
+    3. Copy the bot token — you will need this during setup.
+    4. Under **OAuth2 > General**, copy the **Client Secret**.
+  </Step>
+
+  <Step title="Contact the developer to provision your instance">
+    Follow the instructions on the managed hosting page to submit your order. You will provide your bot token and client secret so the developer can configure your instance.
+
+    <Warning>
+      Treat your bot token and client secret like passwords. Only share them through the secure channel specified on the managed hosting page.
+    </Warning>
+  </Step>
+
+  <Step title="Invite your bot and open the dashboard">
+    Once your instance is provisioned, invite your bot to your Discord server using the OAuth2 URL provided. Then open the settings dashboard to configure ticket categories and panels.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Configure categories" icon="layer-group" href="/features/categories">
+    Set up ticket categories and panels for your server.
+  </Card>
+  <Card title="Dashboard" icon="gauge" href="/configuration/dashboard">
+    Learn how to customise messages, colours, and automation from the dashboard.
+  </Card>
+  <Card title="Features overview" icon="sparkles" href="/features/overview">
+    Explore everything Discord Tickets can do.
+  </Card>
+  <Card title="Self-hosting" icon="server" href="/self-hosting/overview">
+    Prefer full control? Host the bot on your own infrastructure.
+  </Card>
+</CardGroup>

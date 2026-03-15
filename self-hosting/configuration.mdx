@@ -1,0 +1,193 @@
+---
+title: "Configuration"
+description: "Full reference for all environment variables used to configure Discord Tickets."
+---
+
+Discord Tickets is configured entirely through environment variables. For manual installations, these are read from a `.env` file in the project root. For Docker, they are set in `docker-compose.yml`.
+
+<Warning>
+  The bot will exit immediately on startup if any required variable is missing or invalid. Check your logs if the bot fails to start.
+</Warning>
+
+## Required variables
+
+These variables must be set or the bot will not start.
+
+### `DISCORD_TOKEN`
+
+Your Discord bot token. Found in the **Bot** tab of your application on [discord.com/developers](https://discord.com/developers/applications).
+
+```env
+DISCORD_TOKEN=your-bot-token-here
+```
+
+### `DISCORD_SECRET`
+
+Your Discord application's OAuth2 client secret. Found in the **OAuth2** tab of your application.
+
+```env
+DISCORD_SECRET=your-client-secret-here
+```
+
+### `ENCRYPTION_KEY`
+
+A random string used to encrypt sensitive data stored in the database. Must be **at least 48 characters** long.
+
+Generate a key:
+
+```bash
+npm run keygen
+# or
+openssl rand -hex 24
+```
+
+```env
+ENCRYPTION_KEY=a-long-random-string-of-at-least-48-characters
+```
+
+<Warning>
+  Back up your encryption key. If you lose it, most data in the database (including ticket archives) will become unreadable. A new key will require a full database reset.
+</Warning>
+
+### `DB_PROVIDER`
+
+The database engine to use. Must be one of: `mysql`, `postgresql`, `sqlite`.
+
+```env
+DB_PROVIDER=mysql
+```
+
+### `DB_CONNECTION_URL`
+
+The connection string for your database. Required when `DB_PROVIDER` is `mysql` or `postgresql`. For `sqlite`, this is optional — if not set, the bot defaults to `user/database.db` in the working directory.
+
+```env
+# MySQL
+DB_CONNECTION_URL=mysql://user:password@host/database
+
+# PostgreSQL
+DB_CONNECTION_URL=postgresql://user:password@host/database
+
+# SQLite (optional — defaults to user/database.db)
+DB_CONNECTION_URL=file:/path/to/database.db
+```
+
+See the [database guide](/self-hosting/database) for more details.
+
+### `HTTP_EXTERNAL`
+
+The publicly accessible URL of the bot's web dashboard — without a trailing slash. This must be the URL your users' browsers use to reach the dashboard, and it is used as the base for OAuth2 redirect URLs.
+
+```env
+HTTP_EXTERNAL=http://203.0.113.10:8169
+# or with a domain
+HTTP_EXTERNAL=https://tickets.example.com
+```
+
+<Note>
+  If you set a custom domain or put the bot behind a reverse proxy, update `HTTP_EXTERNAL` to match. The OAuth2 redirect URL registered in the Discord developer portal must also include `HTTP_EXTERNAL/auth/callback`.
+</Note>
+
+### `HTTP_HOST`
+
+The network interface the HTTP server binds to. Use `0.0.0.0` to listen on all interfaces (required in Docker).
+
+```env
+HTTP_HOST=0.0.0.0
+```
+
+### `HTTP_PORT`
+
+The port the HTTP server listens on. Defaults to `8169`.
+
+```env
+HTTP_PORT=8169
+```
+
+## Optional variables
+
+These variables have sensible defaults and can be omitted.
+
+### `HTTP_INTERNAL`
+
+An internal base URL for the HTTP server. Leave unset unless you have a specific reason to distinguish between the internal and external URLs (for example, in a reverse proxy setup where the internal port differs).
+
+```env
+HTTP_INTERNAL=http://localhost:8169
+```
+
+### `HTTP_TRUST_PROXY`
+
+Set to `true` if the bot is behind a reverse proxy (e.g. Nginx, Caddy). This allows the HTTP server to correctly read the real client IP from the `X-Forwarded-For` header.
+
+```env
+HTTP_TRUST_PROXY=true
+```
+
+### `SUPER`
+
+A comma-separated list of Discord user IDs that have superuser access. Superusers can change bot settings for **all guilds** the bot is in, regardless of their Discord permissions in those guilds.
+
+```env
+# Single superuser
+SUPER=123456789012345678
+
+# Multiple superusers
+SUPER=123456789012345678,987654321098765432
+```
+
+<Warning>
+  Only add Discord user IDs you fully trust to `SUPER`. Superusers have unrestricted administrative access to every guild the bot is in.
+</Warning>
+
+### `PUBLIC_BOT`
+
+Set to `true` if you want to allow any Discord server to invite and use the bot. When `false` (default), the bot operates only in guilds where a superuser has configured it.
+
+```env
+PUBLIC_BOT=false
+```
+
+### `PUBLISH_COMMANDS`
+
+Set to `true` to publish slash commands globally across all guilds on startup. When `false` (default), commands are registered per guild.
+
+```env
+PUBLIC_COMMANDS=false
+```
+
+### `INVALIDATE_TOKENS`
+
+Set to any non-empty value to invalidate all existing dashboard login sessions on next startup. Useful after a security incident or credential rotation.
+
+```env
+INVALIDATE_TOKENS=1
+```
+
+### `OVERRIDE_ARCHIVE`
+
+Overrides the per-guild archive setting. When set to `true`, archiving is forced on for all guilds. When set to `false`, archiving is forced off. Leave unset to respect per-guild configuration.
+
+```env
+OVERRIDE_ARCHIVE=true
+```
+
+## Variable summary
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `DB_CONNECTION_URL` | Yes (except SQLite) | — | Database connection string |
+| `DB_PROVIDER` | Yes | — | Database engine: `mysql`, `postgresql`, or `sqlite` |
+| `DISCORD_SECRET` | Yes | — | OAuth2 client secret from the Discord developer portal |
+| `DISCORD_TOKEN` | Yes | — | Bot token from the Discord developer portal |
+| `ENCRYPTION_KEY` | Yes | — | Random string, minimum 48 characters |
+| `HTTP_EXTERNAL` | Yes | — | Public URL of the web dashboard |
+| `HTTP_HOST` | Yes | — | Network address for the HTTP server to bind to |
+| `HTTP_PORT` | Yes | `8169` | HTTP server port |
+| `HTTP_INTERNAL` | No | — | Internal base URL (reverse proxy setups) |
+| `HTTP_TRUST_PROXY` | No | `false` | Trust `X-Forwarded-For` headers |
+| `INVALIDATE_TOKENS` | No | — | Set to any value to invalidate existing sessions |
+| `OVERRIDE_ARCHIVE` | No | — | Force archive on/off across all guilds |
+| `PUBLIC_BOT` | No | `false` | Allow any guild to use the bot |
+| `PUBLISH_COMMANDS` | No | `false` | Publish slash commands globally |
+| `SUPER` | No | — | Comma-separated Discord user IDs with superuser access |

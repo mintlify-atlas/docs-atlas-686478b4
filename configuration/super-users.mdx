@@ -1,0 +1,57 @@
+---
+title: "Super Users"
+description: "Grant trusted Discord users cross-guild administrative access to the bot."
+---
+
+Superusers are Discord users with the highest privilege level in Discord Tickets. They have administrative access to the bot's settings for **every guild** the bot is in, regardless of whether they are a member of those guilds or hold any roles within them.
+
+<Warning>
+  Superuser access is extremely powerful. A superuser can modify settings for any guild the bot serves. Only add user IDs belonging to people you fully trust — typically the bot owner or a small group of trusted administrators.
+</Warning>
+
+## Setting superusers
+
+Superusers are defined using the `SUPER` environment variable. Set it to a comma-separated list of Discord user IDs:
+
+```env
+SUPER=319467558166069248
+```
+
+Multiple users:
+
+```env
+SUPER=319467558166069248,987654321012345678
+```
+
+<Tip>To find a user's Discord ID, enable **Developer Mode** in Discord's settings (**App Settings > Advanced > Developer Mode**), then right-click the user and select **Copy User ID**.</Tip>
+
+Changes to `SUPER` take effect on the next bot restart.
+
+## What superusers can do
+
+Superusers have privilege level `4` — above guild owner (`3`) and guild admin (`2`). This grants them:
+
+- Access to the web dashboard for **all guilds** the bot is in, even if they are not a member of those guilds
+- Ability to view and change guild settings, categories, tags, and panels for any guild
+- Full staff access in every guild (`isStaff` always returns `true` for superusers)
+- The ability to export and import guild data
+
+## Superuser vs. guild admin
+
+| Capability | Guild admin | Superuser |
+|---|---|---|
+| Access dashboard for their own guild | Yes | Yes |
+| Access dashboard for other guilds | No | Yes |
+| Modify settings without being a guild member | No | Yes |
+| `isStaff` returns `true` | Yes (in their guild) | Yes (in all guilds) |
+| Requires the Manage Server Discord permission | Yes | No |
+
+A **guild admin** is any Discord user who has the **Manage Server** permission in a specific guild. Their elevated access is scoped to that guild only.
+
+A **superuser** is identified solely by their Discord user ID in the `SUPER` variable, with no dependency on Discord roles or permissions.
+
+## Accessing the dashboard as a superuser
+
+Superusers access the dashboard the same way as any other user — by navigating to `HTTP_EXTERNAL` and logging in with Discord. Once authenticated, they can select any guild from the guild selector, including guilds they have not joined.
+
+<Info>The bot checks the user's ID against the `SUPER` list at runtime. No special OAuth2 scopes or Discord permissions are required for superuser access.</Info>

@@ -1,0 +1,105 @@
+---
+title: "Guilds"
+description: "Endpoints for listing and retrieving Discord servers the bot is installed in."
+---
+
+## GET /api/guilds
+
+Returns the list of Discord guilds that the authenticated user is a member of **and** that the bot is also present in.
+
+The user's Discord bearer token (stored inside the JWT) is used to call the Discord API to fetch the user's guild list, which is then filtered to only guilds where the bot is active.
+
+**Authentication required**: Yes
+
+### Response
+
+An array of guild objects.
+
+<ResponseField name="id" type="string">
+  Discord guild (server) snowflake ID.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Name of the Discord server.
+</ResponseField>
+
+<ResponseField name="logo" type="string | null">
+  URL of the guild's icon image, or `null` if the guild has no icon.
+</ResponseField>
+
+<ResponseField name="privilegeLevel" type="number">
+  The authenticated user's privilege level in this guild. See [Privilege levels](/api-reference/authentication#privilege-levels).
+</ResponseField>
+
+### Example
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  https://your-bot.example.com/api/guilds
+```
+
+```json
+[
+  {
+    "id": "123456789012345678",
+    "name": "My Server",
+    "logo": "https://cdn.discordapp.com/icons/123456789012345678/abc123.png",
+    "privilegeLevel": 2
+  }
+]
+```
+
+---
+
+## GET /api/guilds/:guild
+
+Returns details for a single guild. The authenticated user must be a member of the guild.
+
+**Authentication required**: Yes (member of the guild)
+
+### Path parameters
+
+<ParamField path="guild" type="string" required>
+  The Discord guild snowflake ID.
+</ParamField>
+
+### Response
+
+<ResponseField name="id" type="string">
+  Discord guild snowflake ID.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Name of the Discord server.
+</ResponseField>
+
+<ResponseField name="logo" type="string | null">
+  URL of the guild's icon image, or `null` if none.
+</ResponseField>
+
+<ResponseField name="privilegeLevel" type="number">
+  The authenticated user's privilege level in this guild. See [Privilege levels](/api-reference/authentication#privilege-levels).
+</ResponseField>
+
+### Error responses
+
+| Status | Condition |
+|---|---|
+| `404` | Guild not found or bot not present |
+| `403` | Authenticated user is not a member of the guild |
+
+### Example
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  https://your-bot.example.com/api/guilds/123456789012345678
+```
+
+```json
+{
+  "id": "123456789012345678",
+  "name": "My Server",
+  "logo": "https://cdn.discordapp.com/icons/123456789012345678/abc123.png",
+  "privilegeLevel": 3
+}
+```

@@ -1,0 +1,84 @@
+---
+title: "/move and /transfer"
+description: "Move a ticket to a different category with /move, or transfer ticket ownership to another member with /transfer."
+---
+
+Two commands handle changing the structure or ownership of a ticket after it has been created: `/move` reassigns the ticket to a different category, and `/transfer` changes who the ticket belongs to.
+
+---
+
+## /move
+
+Moves the current ticket to another category. Staff only.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `category` | Integer | Yes | The category to move the ticket to. Autocomplete lists available categories. |
+
+### Permissions
+
+`/move` is restricted to staff members. Non-staff members will receive an error.
+
+### What it does
+
+<Steps>
+  <Step title="Validate">
+    The bot checks that you are running the command inside a ticket channel and that you are a staff member.
+  </Step>
+  <Step title="Update the database">
+    The ticket's category is updated in the database, and internal counters for both the old and new category are adjusted.
+  </Step>
+  <Step title="Update the channel">
+    If the new category has different staff roles, a different Discord category channel, or a different channel name template, the channel is edited to reflect these changes — including renaming, reparenting, and updating permission overwrites.
+  </Step>
+  <Step title="Confirmation">
+    A message is posted in the ticket channel stating who moved the ticket and from which category to which.
+  </Step>
+</Steps>
+
+### Example
+
+```
+/move category:General Support
+```
+
+<Warning>
+  If the target Discord category channel already has 50 channels, the move will fail. Discord enforces a 50-channel limit per category.
+</Warning>
+
+---
+
+## /transfer
+
+Transfers ownership of the current ticket to another server member. Can be used by the current ticket owner or by staff.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `member` | User | Yes | The server member to transfer ticket ownership to. |
+
+### Permissions
+
+Any member in the ticket channel can run `/transfer`, including the ticket creator. Staff can also use it to re-assign a ticket.
+
+### What it does
+
+- Updates the ticket's `createdById` in the database to the new member.
+- Renames the channel using the new member's username and display name (based on the category's channel name template).
+- Grants the new member the standard ticket channel permissions (view, read history, send, embed, attach).
+- Updates the channel topic to reflect the new owner.
+- Posts a message in the channel indicating who transferred ownership and to whom.
+
+### Example
+
+```
+/transfer member:@username
+```
+
+## Related
+
+- [/add and /remove — Manage members](/commands/add-remove)
+- [/claim and /release — Ticket ownership](/commands/claim-release)

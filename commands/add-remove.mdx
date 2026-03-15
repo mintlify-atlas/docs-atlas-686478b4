@@ -1,0 +1,83 @@
+---
+title: "/add and /remove — Manage members"
+description: "Add or remove members from a ticket channel using /add and /remove."
+---
+
+Use `/add` to grant another server member access to a ticket, and `/remove` to revoke their access. Both commands can be used by the ticket creator or by staff.
+
+---
+
+## /add
+
+Adds a member to a ticket, giving them permission to read and send messages in the ticket channel.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `member` | User | Yes | The server member to add to the ticket. |
+| `ticket` | String | No | The ticket to add the member to. Autocomplete lists your tickets. Defaults to the current channel. |
+
+### Permissions
+
+- The ticket creator can add members to their own ticket.
+- Staff can add members to any ticket, including from outside the ticket channel using the `ticket` option.
+- Other members attempting to add someone to a ticket they did not create will receive an error.
+
+### What it does
+
+The command edits the ticket channel's permission overwrites to grant the specified member the following permissions: **View Channel**, **Read Message History**, **Send Messages**, **Embed Links**, and **Attach Files**.
+
+A confirmation message is posted in the ticket channel and the member is mentioned.
+
+### Example
+
+```
+/add member:@username
+```
+
+```
+/add member:@username ticket:1098765432101234567
+```
+
+---
+
+## /remove
+
+Removes a previously added member from a ticket, revoking their channel access.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `member` | User | Yes | The server member to remove from the ticket. |
+| `ticket` | String | No | The ticket to remove the member from. Autocomplete lists your tickets. Defaults to the current channel. |
+
+### Permissions
+
+- The ticket creator can remove members from their own ticket.
+- Staff can remove members from any ticket, including from outside the ticket channel using the `ticket` option.
+- The bot itself and the ticket creator cannot be removed.
+
+### What it does
+
+The command deletes the member's permission overwrite from the ticket channel, removing their access. A confirmation message is posted in the channel.
+
+### Example
+
+```
+/remove member:@username
+```
+
+```
+/remove member:@username ticket:1098765432101234567
+```
+
+<Warning>
+  You cannot remove the ticket creator or the bot from a ticket using `/remove`.
+</Warning>
+
+## Related
+
+- [/transfer — Transfer ticket ownership](/commands/move-transfer)
+- [/claim and /release — Ticket ownership](/commands/claim-release)

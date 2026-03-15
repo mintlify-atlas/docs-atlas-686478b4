@@ -1,0 +1,124 @@
+---
+title: "Authentication"
+description: "Discord OAuth2 flow and JWT token usage for the Discord Tickets API."
+---
+
+The API authenticates users through Discord's OAuth2 authorization code flow. After a successful OAuth2 callback the server signs a JWT and stores it in an HTTP-only cookie. The same token can also be passed as a bearer token in the `Authorization` header.
+
+## OAuth2 flow
+
+```
+1. Browser visits  GET /auth/login
+2. Server redirects → discord.com/oauth2/authorize
+3. User approves → Discord redirects → GET /auth/callback?code=...&state=...
+4. Server exchanges code for access token with Discord
+5. Server fetches user info from Discord
+6. Server signs a JWT and sets it as the `token` cookie
+7. Browser is redirected to the dashboard
+```
+
+### GET /auth/login
+
+Initiates the Discord OAuth2 flow. Stores a random secret in the `oauth2-state` cookie and redirects to Discord's authorization URL.
+
+**Authentication required**: No
+
+#### Query parameters
+
+<ParamField query="r" type="string">
+  URL to redirect to after a successful login. Defaults to `/`.
+</ParamField>
+
+<ParamField query="invite" type="string">
+  When present (any value), the bot invite flow is triggered. Adds `bot` and `applications.commands` scopes and sets `prompt=consent`.
+</ParamField>
+
+<ParamField query="guild" type="string">
+  Discord guild (server) ID to pre-select during bot invite. Only used when `invite` is also set.
+</ParamField>
+
+<ParamField query="role" type="string">
+  When set to `admin`, requests the `applications.commands.permissions.update` scope. Required for managing admin-level settings.
+</ParamField>
+
+### GET /auth/callback
+
+OAuth2 redirect callback. Exchanges the authorization `code` for a Discord access token, fetches the user's profile, signs a JWT, and sets it as a cookie.
+
+**Authentication required**: No
+
+On success the browser is redirected to the `redirect` stored in the state cookie (or `/` if absent, or `/settings/:guildId` if a guild was just added).
+
+#### Token payload
+
+The signed JWT contains:
+
+```json
+{
+  "accessToken": "<discord-bearer-token>",
+  "avatar": "<discord-avatar-hash>",
+  "expiresAt": 1700000000000,
+  "id": "<discord-user-id>",
+  "locale": "en-GB",
+  "scopes": ["identify", "guilds"],
+  "username": "example"
+}
+```
+
+### GET /auth/logout
+
+Revokes the Discord access token and clears the `token` cookie. Redirects to `/`.
+
+**Authentication required**: Yes
+
+---
+
+## Using a token in requests
+
+Tokens are automatically sent as the `token` cookie when making requests from a browser on the same origin. For programmatic access, pass the token in the `Authorization` header:
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  {HTTP_EXTERNAL}/api/users/@me
+```
+
+<Note>
+  The `token` cookie is `HttpOnly` and `SameSite=Strict`, so it cannot be read by JavaScript and is only sent on same-site requests.
+</Note>
+
+## Token expiry and invalidation
+
+Tokens expire when the Discord access token they wrap expires (controlled by Discord's `expires_in` field — typically 7 days).
+
+All tokens issued **before** the datetime stored in the `INVALIDATE_TOKENS` environment variable are rejected with a `401` response, allowing an operator to force all users to re-authenticate:
+
+```json
+{
+  "statusCode": 401,
+  "error": "Unauthorised",
+  "message": "Your token has expired; please re-authenticate."
+}
+```
+
+## Privilege levels
+
+Several endpoints apply additional access controls based on the user's role in a Discord guild. The computed privilege level is returned as `privilegeLevel` in guild responses.
+
+| Level | Role |
+|---|---|
+| `4` | Operator (listed in `SUPER_USERS` env var) |
+| `3` | Guild owner |
+| `2` | Guild admin (has **Manage Server** permission) |
+| `1` | Guild staff (has a configured staff role) |
+| `0` | Guild member |
+| `-1` | Not a member of the guild |
+
+Admin API endpoints (`/api/admin/*`) require a privilege level of **2 or higher**.
+
+## API keys (service tokens)
+
+For non-browser integrations a long-lived service token can be generated via `GET /api/users/@me/key`. Service tokens are regular JWTs with a `service: true` flag and skip Discord scope checks, but still require the bot to recognize the user's ID.
+
+<Warning>
+  API keys are not available when the bot is running in public mode (`PUBLIC_BOT=true`).
+</Warning>

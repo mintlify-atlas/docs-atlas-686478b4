@@ -1,0 +1,67 @@
+---
+title: "/claim and /release — Ticket ownership"
+description: "Claim or release a ticket to assign it to yourself as the responsible staff member."
+---
+
+Claiming a ticket assigns it to a specific staff member. This is useful in shared support queues where you want to make it clear who is handling a particular ticket.
+
+<Info>
+  Both `/claim` and `/release` are restricted to staff members.
+</Info>
+
+---
+
+## /claim
+
+Claims the current ticket, assigning it to the staff member who runs the command.
+
+### Options
+
+This command has no options. It acts on the ticket channel where the command is run.
+
+### What it does
+
+- Records the claiming staff member in the database.
+- Posts a message in the ticket channel indicating who claimed it.
+- Other staff can see the ticket is claimed, helping to avoid duplicate responses.
+
+### Example
+
+```
+/claim
+```
+
+<Note>
+  `/claim` can only be used inside a ticket channel. Non-staff members will receive an error.
+</Note>
+
+---
+
+## /release
+
+Releases (unclaims) the current ticket, removing the claim assignment.
+
+### Options
+
+This command has no options. It acts on the ticket channel where the command is run.
+
+### What it does
+
+- Clears the claiming staff member from the database.
+- Posts a message in the ticket channel indicating the ticket has been released.
+- The ticket is now available for any staff member to claim.
+
+### Example
+
+```
+/release
+```
+
+<Note>
+  `/release` can only be used inside a ticket channel. Non-staff members will receive an error.
+</Note>
+
+## Related
+
+- [/move and /transfer](/commands/move-transfer)
+- [/close — Close a ticket](/commands/close)

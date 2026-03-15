@@ -1,33 +1,61 @@
 ---
-title: 'Introduction'
-description: 'Example section for showcasing API endpoints'
+title: "API Reference"
+description: "Overview of the Discord Tickets HTTP API exposed by the bot."
 ---
 
 <Note>
-  If you're not looking to build API reference documentation, you can delete
-  this section by removing the api-reference folder.
+  This is an **internal API** primarily used by the Discord Tickets web dashboard. It is not a stable public API — endpoints and response shapes may change between bot versions without notice.
 </Note>
 
-## Welcome
+The Discord Tickets bot exposes a Fastify-based HTTP API used by the web dashboard to display settings, statistics, and ticket data. The base URL for all requests is determined by the `HTTP_EXTERNAL` environment variable set when running the bot.
 
-There are two ways to build API documentation: [OpenAPI](https://mintlify.com/docs/api-playground/openapi/setup) and [MDX components](https://mintlify.com/docs/api-playground/mdx/configuration). For the starter kit, we are using the following OpenAPI specification.
-
-<Card
-  title="Plant Store Endpoints"
-  icon="leaf"
-  href="https://github.com/mintlify/starter/blob/main/api-reference/openapi.json"
->
-  View the OpenAPI specification file
-</Card>
+```
+Base URL: {HTTP_EXTERNAL}
+```
 
 ## Authentication
 
-All API endpoints are authenticated using Bearer tokens and picked up from the specification file.
+All endpoints except `GET /status` require authentication. The API uses Discord OAuth2 to authenticate users and issues signed JWT tokens. Tokens can be supplied via an `Authorization` header or a `token` HTTP-only cookie set automatically by the OAuth2 callback.
+
+See the [Authentication](/api-reference/authentication) page for the full flow.
+
+## Endpoint groups
+
+| Group | Base path | Description |
+|---|---|---|
+| [Status](/api-reference/endpoints/status) | `/status` | Bot health check — no authentication required |
+| [Guilds](/api-reference/endpoints/guilds) | `/api/guilds` | List guilds the authenticated user shares with the bot |
+| [Tickets](/api-reference/endpoints/tickets) | `/api/guilds/:guild/tickets` | Retrieve tickets for the current user in a guild |
+| [Users](/api-reference/endpoints/users) | `/api/users` | Current authenticated user info and API key generation |
+| [Admin](/api-reference/endpoints/admin) | `/api/admin/guilds` | Guild settings, categories, tags, tickets, import/export (admin only) |
+
+## HTTP methods
+
+The API uses standard HTTP verbs:
+
+- `GET` — retrieve a resource
+- `POST` — create a resource
+- `PATCH` — partially update a resource
+- `DELETE` — remove a resource
+
+## Error responses
+
+All error responses follow a consistent shape:
 
 ```json
-"security": [
-  {
-    "bearerAuth": []
-  }
-]
+{
+  "statusCode": 401,
+  "error": "Unauthorised",
+  "message": "You are not authenticated."
+}
 ```
+
+| Status code | Meaning |
+|---|---|
+| `400` | Bad Request — invalid or missing parameters |
+| `401` | Unauthorised — missing, expired, or insufficient token |
+| `403` | Forbidden — authenticated but not permitted |
+| `404` | Not Found — guild or resource does not exist |
+| `429` | Too Many Requests — an operation (e.g. export) is already in progress |
+| `451` | Unavailable For Legal Reasons — guild has been banned |
+| `503` | Service Unavailable — bot is not connected to the Discord gateway |

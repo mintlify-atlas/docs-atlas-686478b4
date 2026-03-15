@@ -1,0 +1,78 @@
+---
+title: "Categories"
+description: "Categories group tickets by purpose and control every aspect of how those tickets behave."
+---
+
+A category is the unit of configuration for tickets in Discord Tickets. Each category corresponds to a type of support or request your server handles. You can create as many categories as you need — each with its own staff roles, questions, channel placement, and automation settings.
+
+## What categories control
+
+When a user opens a ticket, they select a category (if more than one exists). Everything that follows — where the channel is created, who can see it, what questions are asked, how many tickets a user can have open — is determined by that category's settings.
+
+## Category settings
+
+### Basic settings
+
+| Setting | Description |
+|---------|-------------|
+| `name` | Displayed in the category select menu and in log messages. |
+| `description` | Short description shown in the select menu option. |
+| `emoji` | Emoji shown next to the category name in the select menu. |
+| `image` | Optional image URL appended to the opening message embed. |
+| `openingMessage` | Template for the first embed posted in the ticket channel. Supports `{name}`, `{number}`, `{avgResponseTime}`, `{avgResolutionTime}`, and `{avgRating}` placeholders. |
+
+### Channel settings
+
+| Setting | Description |
+|---------|-------------|
+| `discordCategory` | The Discord channel category where ticket channels are created. |
+| `channelName` | Template for channel names. Supports `{username}`, `{displayname}`, and `{number}` placeholders. |
+| `ratelimit` | Optional slowmode (in seconds) applied to ticket channels in this category. |
+
+### Staff and access settings
+
+| Setting | Description |
+|---------|-------------|
+| `staffRoles` | Roles that can see and respond to tickets in this category. |
+| `pingRoles` | Roles that are pinged when a new ticket is created. |
+| `requiredRoles` | Roles a user must have to open a ticket in this category. |
+| `claiming` | Enable or disable the claim/release flow for this category. |
+
+### Limits and cooldowns
+
+| Setting | Description |
+|---------|-------------|
+| `memberLimit` | Maximum number of open tickets a single user can have in this category at once (default: 1). |
+| `totalLimit` | Maximum total open tickets across all users in this category (default: 50). |
+| `cooldown` | Time in milliseconds a user must wait after closing a ticket before opening another in this category. |
+
+### Topic and questions
+
+A category can collect information from the user before the ticket channel is created in two ways:
+
+- **Require topic** (`requireTopic`) — If no questions are configured, the user is shown a single text input asking them to describe the topic. The topic is stored encrypted and displayed in ticket management commands.
+- **Questions** — Up to five questions can be added. Each question appears as a text input in a Discord modal. Questions have `label`, `placeholder`, `minLength`, `maxLength`, `required`, and `style` (short or paragraph) settings.
+
+One question can be designated as the **custom topic** (`customTopic`): its answer is used as the ticket topic in addition to being shown in the answers embed.
+
+### Feedback
+
+Setting `enableFeedback` to `true` on a category causes the bot to show a feedback modal (rating 1–5 and optional comment) to the ticket creator when they initiate a close request. Feedback is stored per-ticket and contributes to the category's average rating statistic.
+
+## How category selection works
+
+- **One category** — Ticket creation proceeds directly to the questions or topic modal (or straight to channel creation if neither is required).
+- **Multiple categories** — A Discord select menu is shown to the user with all categories listed, each with its name, description, and emoji.
+
+<Info>
+The select menu uses Discord's ephemeral message flag, so it is only visible to the user who triggered it.
+</Info>
+
+## Working hours
+
+Each guild (not category) has a `workingHours` setting that defines the days and hours when staff are available, along with a timezone. When a ticket is created:
+
+- If staff have the day off or have finished for the day, the bot posts a message with a Discord timestamp showing when they will next be available.
+- If staff haven't started yet today, the bot posts a message with the start time.
+
+This does not prevent ticket creation — it is purely informational.

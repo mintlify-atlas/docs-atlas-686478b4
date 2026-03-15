@@ -1,0 +1,94 @@
+---
+title: "/close — Close a ticket"
+description: "Request or force-close a ticket using /close or /force-close."
+---
+
+There are two commands for closing tickets: `/close` initiates a close request (which may require confirmation from the other party), while `/force-close` immediately archives the ticket without waiting for approval.
+
+---
+
+## /close
+
+Requests that a ticket be closed. Depending on who runs the command and the server's configuration, the other party may need to confirm before the ticket is actually closed.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `reason` | String | No | The reason for closing the ticket. |
+
+### Closing flow
+
+<Steps>
+  <Step title="Run the command inside a ticket">
+    Type `/close` in the ticket channel. You may optionally provide a `reason`.
+  </Step>
+  <Step title="Confirmation request">
+    If a staff member closes the ticket, the ticket creator is asked to confirm. If the ticket creator closes it, staff may be notified depending on configuration. Either party can accept or reject the request.
+  </Step>
+  <Step title="Ticket archived">
+    Once confirmed, the channel is deleted. If archiving is enabled, all messages are saved to the database and a transcript can be retrieved later with `/transcript`.
+  </Step>
+</Steps>
+
+### Example
+
+```
+/close
+```
+
+```
+/close reason:Issue resolved
+```
+
+<Note>
+  `/close` can only be used inside a ticket channel.
+</Note>
+
+---
+
+## /force-close
+
+Immediately closes one or more tickets without waiting for confirmation. Staff only.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `ticket` | String | No | The ticket to close. Autocomplete lists open tickets. If omitted, closes the current channel's ticket. |
+| `reason` | String | No | The reason for closing the ticket(s). |
+| `time` | String | No | Close all tickets inactive for longer than this duration (e.g. `2d`, `1w`, `30m`). |
+| `category` | Integer | No | When used with `time`, restricts bulk-close to a specific category. Autocomplete lists categories. |
+
+### Behaviour
+
+- **Single ticket** — If `ticket` is provided (or you are inside a ticket channel), that ticket is closed immediately.
+- **Bulk close by inactivity** — If `time` is provided, the bot finds all open tickets where the last message was sent more than `time` ago. A confirmation prompt lists the affected tickets before proceeding.
+- **Category filter** — Combine `time` with `category` to restrict bulk-close to one category.
+
+<Warning>
+  Force-closing a ticket skips the confirmation step. The channel is deleted a few seconds after the command runs. This action cannot be undone.
+</Warning>
+
+### Example
+
+```
+/force-close
+```
+
+```
+/force-close ticket:1098765432101234567 reason:Spam
+```
+
+```
+/force-close time:7d
+```
+
+```
+/force-close time:3d category:2
+```
+
+## Related
+
+- [/new — Create a ticket](/commands/new)
+- [/transcript — View transcript](/commands/transcript)

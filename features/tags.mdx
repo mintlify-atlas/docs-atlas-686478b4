@@ -1,0 +1,46 @@
+---
+title: "Tags"
+description: "Tags are pre-configured responses that staff can send instantly with a single command."
+---
+
+Tags let server administrators define reusable response templates. Staff can send any tag with the `/tag` command, saving time on common questions without needing to type the same answer repeatedly.
+
+## How tags work
+
+A tag is a named piece of content stored per-guild in the database. When a staff member uses `/tag`, the bot posts the tag's content as an embed in the current channel.
+
+Tags can be used inside or outside ticket channels — the command is not restricted to tickets.
+
+## Creating and managing tags
+
+Tags are created and edited from the **web dashboard**. Each tag has:
+
+| Field | Description |
+|-------|-------------|
+| `name` | The name used to identify the tag. Must be unique within the guild. |
+| `content` | The text content posted in the embed when the tag is used. |
+| `regex` | Optional regular expression. When set, the bot can match incoming messages against this pattern for auto-tagging. |
+
+## Using the `/tag` command
+
+```
+/tag tag:<name> [for:<user>]
+```
+
+| Option | Required | Description |
+|--------|----------|-------------|
+| `tag` | Yes | The tag to send. The field autocompletes as you type. |
+| `for` | No | A user to target. When provided, the bot posts the tag publicly and mentions that user. Without this option, the response is only visible to you (ephemeral). |
+
+### Behaviour
+
+- **Without `for`** — The tag is sent as an ephemeral reply, visible only to the staff member who ran the command.
+- **With `for`** — The tag is sent as a public message that mentions the specified user, making the content visible to everyone in the channel.
+
+<Tip>
+Use the `for` option when you want to direct a tag response at a specific user in a ticket, such as sending a how-to guide or a policy reminder.
+</Tip>
+
+## Auto-tagging
+
+The guild-level `autoTag` setting is a list of tag IDs that the bot evaluates automatically when a message is sent. If the `regex` field of a tag matches the message content, the bot sends that tag's content as a response. This can be used to automatically answer frequently asked questions.

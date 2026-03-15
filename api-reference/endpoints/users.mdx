@@ -1,0 +1,99 @@
+---
+title: "Users"
+description: "Retrieve the current user's profile and generate API keys."
+---
+
+## GET /api/users/@me
+
+Returns the authenticated user's profile as stored inside the JWT token.
+
+**Authentication required**: Yes
+
+### Response
+
+The response is the decoded JWT payload for the current session.
+
+<ResponseField name="id" type="string">
+  Discord user snowflake ID.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  Discord username.
+</ResponseField>
+
+<ResponseField name="avatar" type="string | null">
+  Discord avatar hash. Use `https://cdn.discordapp.com/avatars/{id}/{avatar}.png` to build the full URL.
+</ResponseField>
+
+<ResponseField name="locale" type="string">
+  Discord locale of the user (e.g. `en-GB`, `fr`).
+</ResponseField>
+
+<ResponseField name="accessToken" type="string">
+  The Discord OAuth2 bearer token for the user. Used internally to call the Discord API on behalf of the user.
+</ResponseField>
+
+<ResponseField name="expiresAt" type="number">
+  Unix timestamp (milliseconds) when the Discord access token — and therefore this session — expires.
+</ResponseField>
+
+<ResponseField name="scopes" type="array">
+  Array of OAuth2 scopes granted by the user (e.g. `["identify", "guilds"]`).
+</ResponseField>
+
+### Example
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  https://your-bot.example.com/api/users/@me
+```
+
+```json
+{
+  "id": "111222333444555666",
+  "username": "example",
+  "avatar": "abc123def456",
+  "locale": "en-GB",
+  "accessToken": "<discord-bearer-token>",
+  "expiresAt": 1700604800000,
+  "scopes": ["identify", "guilds"]
+}
+```
+
+---
+
+## GET /api/users/@me/key
+
+Generates and returns a long-lived service JWT for the authenticated user. Service tokens can be used in the `Authorization` header and skip Discord OAuth2 scope checks, making them suitable for automated or non-browser integrations.
+
+**Authentication required**: Yes
+
+<Warning>
+  This endpoint returns `400 Bad Request` when the bot is running in **public mode** (`PUBLIC_BOT=true`). API keys are only available on self-hosted, private bot instances.
+</Warning>
+
+### Response
+
+<ResponseField name="token" type="string">
+  A signed JWT service token. The payload contains `id` (user's Discord ID), `createdAt` (Unix ms timestamp), and `service: true`.
+</ResponseField>
+
+### Error responses
+
+| Status | Condition |
+|---|---|
+| `400` | Bot is running in public mode — API keys are disabled |
+| `401` | Not authenticated |
+
+### Example
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  https://your-bot.example.com/api/users/@me/key
+```
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```

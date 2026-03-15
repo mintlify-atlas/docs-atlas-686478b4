@@ -1,0 +1,67 @@
+---
+title: "Internationalisation"
+description: "Discord Tickets supports 28 locales and automatically uses each user's Discord language setting."
+---
+
+All user-facing text in Discord Tickets — command descriptions, button labels, embed content, and error messages — is fully translated. The bot selects the right language for each interaction automatically.
+
+## Supported locales
+
+The following 28 locales are included:
+
+| Code | Language |
+|------|----------|
+| `bg` | Bulgarian |
+| `cs` | Czech |
+| `da` | Danish |
+| `de` | German |
+| `el` | Greek |
+| `en-GB` | English (UK) |
+| `en-US` | English (US) |
+| `es-ES` | Spanish (Spain) |
+| `fi` | Finnish |
+| `fr` | French |
+| `hu` | Hungarian |
+| `it` | Italian |
+| `ja` | Japanese |
+| `ko` | Korean |
+| `lt` | Lithuanian |
+| `nl` | Dutch |
+| `no` | Norwegian |
+| `pl` | Polish |
+| `pt-BR` | Portuguese (Brazil) |
+| `ro` | Romanian |
+| `ru` | Russian |
+| `sv-SE` | Swedish |
+| `th` | Thai |
+| `tr` | Turkish |
+| `uk` | Ukrainian |
+| `vi` | Vietnamese |
+| `zh-CN` | Chinese (Simplified) |
+| `zh-TW` | Chinese (Traditional) |
+
+## How locale is determined
+
+The bot uses two separate locale selections:
+
+**User locale** — Bot responses to a specific user (command replies, ephemeral messages, modals, DMs) use that user's Discord language setting. Discord passes the user's locale with every interaction, and the bot calls `client.i18n.getLocale(userLocale)` to load the correct strings.
+
+**Guild locale** — Shared messages that appear in ticket channels (the opening message, close request, inactivity warning, etc.) use the guild's configured default locale. This is set in the dashboard and stored as the `locale` field on the guild record.
+
+<Info>
+Slash command names and descriptions are registered with Discord using `nameLocalizations` and `descriptionLocalizations`, so the command list in Discord itself is also translated to the user's language.
+</Info>
+
+## Contributing translations
+
+Translations are managed through Weblate, an open-source collaborative translation platform:
+
+**[https://hosted.weblate.org/engage/discord-tickets/](https://hosted.weblate.org/engage/discord-tickets/)**
+
+To contribute, create a free Weblate account and start translating missing strings or improving existing ones. Changes merged in Weblate are periodically pulled into the main repository.
+
+Translation source files are YAML files located at `src/i18n/<locale>.yml` in the repository. The `en-GB.yml` file is the source of truth for all strings.
+
+## Adding a new locale
+
+If your language is not listed, you can request it by opening an issue on the [GitHub repository](https://github.com/discord-tickets/bot) or by starting a new translation on Weblate. Once the locale file is added and a minimum set of strings is translated, it can be included in a future release.

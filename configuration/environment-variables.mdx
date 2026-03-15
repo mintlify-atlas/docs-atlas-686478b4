@@ -1,0 +1,144 @@
+---
+title: "Environment Variables"
+description: "Complete reference for all environment variables used to configure the Discord Tickets bot."
+---
+
+Environment variables control how the bot connects to Discord, stores data, and exposes its web server. Set them in a `.env` file at the project root or pass them directly to your container runtime.
+
+## Example `.env` file
+
+```env
+# Discord
+DISCORD_TOKEN=your-bot-token
+DISCORD_SECRET=your-oauth2-client-secret
+
+# Security
+ENCRYPTION_KEY=your-48-character-minimum-hex-key
+
+# Database
+DB_PROVIDER=mysql
+DB_CONNECTION_URL=mysql://tickets:password@localhost/tickets
+
+# HTTP server
+HTTP_EXTERNAL=https://tickets.example.com
+HTTP_HOST=0.0.0.0
+HTTP_PORT=8169
+HTTP_TRUST_PROXY=false
+
+# Optional
+HTTP_INTERNAL=
+INVALIDATE_TOKENS=
+OVERRIDE_ARCHIVE=
+PUBLIC_BOT=false
+PUBLISH_COMMANDS=false
+SUPER=
+```
+
+## Required variables
+
+<ParamField path="DISCORD_TOKEN" type="string" required>
+  Your Discord bot token. Obtain this from the [Discord Developer Portal](https://discord.com/developers/applications) under **Bot > Token**.
+</ParamField>
+
+<ParamField path="DISCORD_SECRET" type="string" required>
+  The OAuth2 client secret for your Discord application. Found in the Developer Portal under **OAuth2 > Client Secret**. Used to authenticate users through the web dashboard.
+</ParamField>
+
+<ParamField path="ENCRYPTION_KEY" type="string" required>
+  A secret key used to sign JWT tokens for the web dashboard. Must be **at least 48 characters** long.
+
+  Generate a key with either of these commands:
+
+  ```bash
+  npm run keygen
+  ```
+
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(36).toString('hex'))"
+  ```
+
+  <Warning>Never share or commit this key. Changing it invalidates all existing dashboard sessions.</Warning>
+</ParamField>
+
+<ParamField path="DB_PROVIDER" type="string" required>
+  The database engine to use. Must be one of:
+
+  - `mysql`
+  - `postgresql`
+  - `sqlite`
+</ParamField>
+
+<ParamField path="DB_CONNECTION_URL" type="string" required>
+  The database connection URL. Required unless `DB_PROVIDER` is `sqlite`, which uses a local file instead.
+
+  Examples:
+
+  ```env
+  # MySQL
+  DB_CONNECTION_URL=mysql://user:password@host/database
+
+  # PostgreSQL
+  DB_CONNECTION_URL=postgresql://user:password@host/database
+  ```
+</ParamField>
+
+<ParamField path="HTTP_EXTERNAL" type="string" required>
+  The publicly accessible URL of the bot's HTTP server. This is the URL users visit to reach the web dashboard.
+
+  - Must start with `http` or `https`
+  - Must **not** have a trailing slash
+  - Example: `https://tickets.example.com`
+
+  <Note>If a trailing slash is detected, it is automatically stripped at startup.</Note>
+</ParamField>
+
+<ParamField path="HTTP_HOST" type="string" required>
+  The network interface the HTTP server binds to. Use `0.0.0.0` to listen on all interfaces.
+
+  - Must be an address, not a URL (do not include `http://`)
+  - Example: `0.0.0.0`
+</ParamField>
+
+<ParamField path="HTTP_PORT" type="string" required>
+  The port the HTTP server listens on.
+
+  - Example: `8169`
+</ParamField>
+
+## Optional variables
+
+<ParamField path="HTTP_INTERNAL" type="string">
+  An internal URL that overrides `HTTP_EXTERNAL` for server-to-server communication. Useful when the bot runs behind a reverse proxy and needs to contact itself using an internal address rather than the public URL.
+</ParamField>
+
+<ParamField path="HTTP_TRUST_PROXY" type="boolean" default="false">
+  Set to `true` if the HTTP server is behind a reverse proxy (such as Nginx or Caddy). This allows the server to correctly read client IP addresses from forwarded headers.
+</ParamField>
+
+<ParamField path="INVALIDATE_TOKENS" type="string">
+  A date/time string. Any JWT tokens created before this value are considered expired, effectively logging out all dashboard users. Useful after a security incident or key rotation.
+
+  Example: `2024-01-01T00:00:00.000Z`
+</ParamField>
+
+<ParamField path="OVERRIDE_ARCHIVE" type="string">
+  Overrides the URL used for transcript archives. Leave unset to use the default archive behaviour.
+</ParamField>
+
+<ParamField path="PUBLIC_BOT" type="boolean" default="false">
+  Set to `true` if you are running a public multi-server bot. This adjusts certain behaviours suited to serving many unaffiliated guilds.
+</ParamField>
+
+<ParamField path="PUBLISH_COMMANDS" type="boolean" default="false">
+  Set to `true` to publish slash commands globally to all guilds on startup. If `false`, commands are registered per guild.
+
+  <Note>Global command registration can take up to an hour to propagate across Discord.</Note>
+</ParamField>
+
+<ParamField path="SUPER" type="string">
+  A comma-separated list of Discord user IDs that have superuser access. Superusers can change bot settings for any guild, regardless of their role in that guild.
+
+  Example: `319467558166069248,987654321012345678`
+
+  <Warning>Only add user IDs you fully trust. Superusers have administrative access across all guilds the bot is in. See the [Super Users](/configuration/super-users) page for details.</Warning>
+</ParamField>

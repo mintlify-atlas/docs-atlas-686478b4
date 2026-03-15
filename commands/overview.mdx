@@ -1,0 +1,65 @@
+---
+title: "Commands overview"
+description: "A reference for all slash commands, message context menu commands, and user context menu commands available in Discord Tickets."
+---
+
+Discord Tickets registers slash commands, message context menu commands, and user context menu commands in Discord. Command names and descriptions are automatically localised to each user's Discord language setting.
+
+<Info>
+  Command descriptions shown in Discord are localised to the user's Discord language. The descriptions on this page are the English (UK) defaults.
+</Info>
+
+## Slash commands
+
+| Command | Description | Who can use it |
+|---|---|---|
+| `/new` | Create a new ticket | Everyone |
+| `/close` | Request a ticket to be closed | Everyone (inside a ticket) |
+| `/force-close` | Forcibly close a ticket | Staff only |
+| `/add` | Add a member to a ticket | Ticket owner or staff |
+| `/remove` | Remove a member from a ticket | Ticket owner or staff |
+| `/claim` | Claim a ticket | Staff only |
+| `/release` | Release (unclaim) a ticket | Staff only |
+| `/move` | Move a ticket to another category | Staff only |
+| `/transfer` | Transfer ownership of a ticket to another member | Everyone (inside a ticket) |
+| `/transcript` | Get the transcript of a ticket | Ticket creator or staff |
+| `/tickets` | List your own or someone else's tickets | Everyone (staff to view others') |
+| `/priority` | Set the priority of a ticket | Staff only |
+| `/rename` | Rename a ticket channel | Ticket owner or staff |
+| `/tag` | Use a tag (pre-configured response) | Everyone (inside a ticket) |
+| `/topic` | Change the topic of a ticket | Everyone (inside a ticket) |
+| `/help` | Show the help menu | Everyone |
+
+## Message context menu commands
+
+Right-click (or long-press on mobile) any message to access these commands under **Apps**.
+
+| Command | Description | Who can use it |
+|---|---|---|
+| Create ticket from message | Opens a new ticket that references the selected message | Everyone |
+| Pin message | Pins the selected message in the ticket channel | Staff only |
+
+## User context menu commands
+
+Right-click (or long-press on mobile) any user to access these commands under **Apps**.
+
+| Command | Description | Who can use it |
+|---|---|---|
+| Create ticket for user | Prompts a user to create a ticket (staff-initiated) | Staff only |
+
+## Permissions overview
+
+Commands enforce their own permission checks. The bot does not rely on Discord permission overrides for most commands.
+
+<CardGroup cols={2}>
+  <Card title="Staff commands" icon="shield">
+    `/force-close`, `/claim`, `/release`, `/move`, `/priority`, and the **Create ticket for user** user command are restricted to members with a configured staff role or the `Manage Guild` permission.
+  </Card>
+  <Card title="Ticket owner commands" icon="user">
+    `/add`, `/remove`, `/rename`, and `/transfer` can be used by the ticket creator. Staff can also use them from outside the ticket channel by specifying the `ticket` option.
+  </Card>
+</CardGroup>
+
+<Note>
+  All slash commands require `dmPermission: false`, meaning they can only be used inside a Discord server, not in direct messages.
+</Note>

@@ -1,0 +1,105 @@
+---
+title: "Tickets"
+description: "How tickets are created, managed, and closed — from panel button to archived transcript."
+---
+
+Each ticket is a private Discord channel visible only to the ticket creator, the bot, and the staff roles assigned to the category. The full lifecycle runs from creation through optional claiming and priority assignment, to a confirmation-based close flow.
+
+## Creating a ticket
+
+Users can open a ticket in three ways:
+
+- **Panel button** — Click the **Create a ticket** button on a panel message posted by an administrator.
+- **`/new` command** — Run `/new` anywhere in the server. An optional `references` parameter accepts the number of a related previous ticket.
+- **Context menu** — Right-click any message and select **Create ticket from message** to open a ticket with that message attached as a reference.
+
+If the server has more than one category, the user sees a select menu to choose which category to open the ticket in. If there is only one category, that step is skipped.
+
+<Note>
+Several checks run before the ticket is created: the user must not be on the server blocklist, must have any required roles, must not have exceeded the per-member open ticket limit for the category, and must not be within the cooldown period.
+</Note>
+
+## Pre-ticket questions
+
+Each category can have up to five questions configured in the dashboard. When a user opens a ticket in that category, a Discord modal appears with the questions before the channel is created. Answers are posted as an embed in the ticket channel and stored encrypted in the database.
+
+If a category has no questions but has **Require topic** enabled, a single text input modal appears asking the user to describe the topic before the channel is created.
+
+## Ticket channels
+
+When a ticket is created, the bot:
+
+1. Creates a private text channel inside the Discord category configured for that ticket category.
+2. Sets permission overwrites so only the creator, the bot, and the category's staff roles can view it.
+3. Posts and pins an opening message containing the creator's name, the custom opening message template, and any configured action buttons (claim, close, edit).
+4. Sends the question answers (or topic) as a follow-up embed if applicable.
+5. Pings the category's configured ping roles.
+
+Channel names follow the template configured for the category, which can include `{username}`, `{displayname}`, or `{number}` placeholders.
+
+## Ticket references
+
+A ticket can reference either a previous ticket or a specific message:
+
+- **Reference a ticket** — Pass the ticket number to `/new --references`. The bot posts an embed in the new ticket channel showing the referenced ticket's number, creation date, and topic. If transcripts are enabled, a **Transcript** button is included.
+- **Reference a message** — Use the **Create ticket from message** context menu on a message. The bot posts the referenced message content as an embed in the new ticket channel.
+
+## Claiming tickets
+
+When claiming is enabled for a category, a **Claim** button appears on the opening message. When a staff member claims a ticket:
+
+- Their individual `ViewChannel` permission is granted on the channel.
+- All staff role `ViewChannel` permissions are set to `false` (other staff can no longer see the channel).
+- The **Claim** button is replaced with a **Release** button.
+- The ticket's `claimedById` field is updated in the database.
+
+The `/claim` command performs the same action. `/release` (or clicking **Release**) reverses the process.
+
+## Priority
+
+Staff can set the priority of a ticket with `/priority`. Three levels are available:
+
+| Priority | Indicator |
+|----------|-----------|
+| Low | 🟢 |
+| Medium | 🟠 |
+| High | 🔴 |
+
+The emoji is prepended to the ticket channel name so priority is visible in the channel list. When a close request is sent, the priority is automatically reduced to Low.
+
+## Closing a ticket
+
+The close flow is a two-step confirmation process.
+
+<Steps>
+  <Step title="Request close">
+    A user or staff member clicks the **Close** button or runs `/close [reason]`. If the **creator** is closing and the category has feedback enabled, a feedback modal appears first.
+  </Step>
+  <Step title="Confirm or reject">
+    A message with **Accept** and **Reject** buttons is posted in the ticket channel. If a staff member requested the close, the creator is pinged and must confirm. If the creator requested, a staff member must confirm. Either party can reject the request.
+  </Step>
+  <Step title="Channel deleted">
+    Once accepted, the bot updates the database, deletes the Discord channel, and sends the creator a DM with a summary including open/close timestamps, first response time, and (if enabled) their feedback rating.
+  </Step>
+</Steps>
+
+<Tip>
+Staff can bypass the confirmation step with `/force-close`, which immediately closes one or all tickets in a category that have been inactive for a specified time.
+</Tip>
+
+If the ticket creator leaves the guild before the close is confirmed, the ticket is closed immediately without waiting for confirmation.
+
+## Offline and working hours notices
+
+When a ticket is created outside the category's configured working hours, the bot posts a message indicating when staff will next be available. If working hours are within range but no staff are online (non-public bot mode only), a separate notice is sent.
+
+## Other ticket management commands
+
+| Command | Description |
+|---------|-------------|
+| `/add` | Add a member to a ticket channel. |
+| `/remove` | Remove a member from a ticket channel. |
+| `/rename` | Rename the ticket channel. |
+| `/move` | Move a ticket to a different category (updates permissions and channel parent). |
+| `/transfer` | Transfer ticket ownership to another member. |
+| `/topic` | Change the ticket topic after creation. |

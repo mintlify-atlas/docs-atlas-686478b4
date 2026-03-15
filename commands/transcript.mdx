@@ -1,0 +1,53 @@
+---
+title: "/transcript — View transcript"
+description: "Download the transcript of a ticket as a file using the /transcript command."
+---
+
+The `/transcript` command generates and returns a transcript file for a closed (or open) ticket. Transcripts must be enabled in the server's settings for them to contain message content.
+
+## Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `ticket` | String | Yes | The ticket to get the transcript of. Autocomplete lists tickets. Accepts a ticket ID or ticket number. |
+| `member` | User | No | Filter autocomplete results to tickets created by this member. |
+
+## Who can use it
+
+Access to a transcript is allowed if **any** of the following are true:
+
+- You are the ticket creator (even from outside the server, e.g. via DM).
+- You are a designated superuser.
+- You have the **Manage Guild** permission in the server.
+- You have a staff role for the ticket's category.
+
+All other users will receive an error.
+
+## What it returns
+
+The command replies with a file attachment containing the ticket transcript rendered from the configured template. The file name is based on the category's channel name template and the ticket number.
+
+<Note>
+  Transcripts are only useful if archiving is enabled in the server settings. If archiving is disabled, the transcript file will contain minimal data.
+</Note>
+
+## Example
+
+```
+/transcript ticket:42
+```
+
+```
+/transcript ticket:1098765432101234567
+```
+
+```
+/transcript ticket:42 member:@username
+```
+
+The `ticket` option accepts both a short ticket number (e.g. `42`) and a full Discord channel ID. When a short number is given, the bot looks up the ticket by number within the current server.
+
+## Related
+
+- [/tickets — List tickets](/commands/other)
+- [Transcripts feature overview](/features/transcripts)

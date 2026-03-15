@@ -1,0 +1,86 @@
+---
+title: "Transcripts"
+description: "How Discord Tickets archives messages and generates transcript files for closed tickets."
+---
+
+When archiving is enabled, every message sent in a ticket channel is saved to the database in real time. After a ticket closes, the stored messages can be exported as a formatted transcript file using the `/transcript` command or a button in the DM sent to the ticket creator.
+
+## How archiving works
+
+The `TicketArchiver` class listens to message events while a ticket is open and saves each message to the database. For each message, it stores:
+
+- Message content (encrypted at rest)
+- Attachments and embeds
+- Components
+- Reply reference (if the message is a reply)
+- Whether the message was edited
+- Author information: username, display name (both encrypted), avatar, discriminator, and highest hoisted role with colour
+- Mentioned users, roles, and channels
+
+This data is stored in the `archivedMessages`, `archivedUsers`, `archivedRoles`, and `archivedChannels` tables.
+
+<Note>
+All user-provided content (message text, usernames, display names) is encrypted at rest using the bot's configured encryption key. Transcripts are decrypted on demand when the file is generated.
+</Note>
+
+## Enabling or disabling archiving
+
+Archiving is controlled by the `archive` boolean on the guild settings (default: `true`). When disabled, no messages are saved and transcript buttons are hidden.
+
+You can also override archiving at the environment level:
+
+```bash
+OVERRIDE_ARCHIVE=false
+```
+
+When `OVERRIDE_ARCHIVE` is set to `false`, the `saveMessage` function returns immediately without writing to the database, regardless of the guild's `archive` setting. This is useful for testing or for disabling archiving globally without changing each guild's configuration.
+
+## Generating a transcript
+
+Transcripts are generated using a Mustache template. The default template produces a formatted file named after the ticket channel.
+
+### `/transcript` command
+
+```
+/transcript ticket:<id or number> [member:<user>]
+```
+
+| Option | Required | Description |
+|--------|----------|-------------|
+| `ticket` | Yes | The ticket ID or ticket number. Autocompletes as you type. |
+| `member` | No | Filter tickets by a specific member when searching by number. |
+
+The command replies with the transcript as a file attachment (ephemeral — only you can see it).
+
+### Transcript button
+
+When a ticket is closed, the creator receives a DM from the bot. If archiving is enabled, the DM includes a **Transcript** button. Clicking the button calls the same transcript generation logic as the `/transcript` command.
+
+The same button also appears when viewing a ticket reference: if a new ticket references a previous closed ticket, a **Transcript** button for that previous ticket is shown.
+
+## Access control
+
+Access to a ticket's transcript is granted to:
+
+- The ticket **creator** — can always access their own ticket's transcript, including from DMs (outside the guild).
+- **Guild administrators** — members with the `Manage Guild` permission.
+- **Super users** — users listed in the bot's super users configuration.
+- **Category staff** — members who have a staff role for the category the ticket belongs to.
+
+```javascript
+// From src/commands/slash/transcript.js
+shouldAllowAccess(interaction, ticket) {
+  if (ticket.createdById === interaction.user.id) return true;
+  if (interaction.guild?.id !== ticket.guildId) return false;
+  if (interaction.client.supers.includes(interaction.member.id)) return true;
+  if (interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) return true;
+  if (interaction.member.roles.cache.filter(role => ticket.category.staffRoles.includes(role.id)).size > 0) return true;
+  return false;
+}
+```
+
+## Viewing ticket history
+
+The `/tickets` command lists a member's open and closed tickets. For closed tickets, if archiving is enabled, the response includes a reminder that `/transcript` can be used to download any ticket's transcript.
+
+Staff can run `/tickets member:<user>` to view another member's tickets (limited to categories where they are a staff member).

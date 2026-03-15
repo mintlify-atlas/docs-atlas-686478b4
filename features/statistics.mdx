@@ -1,0 +1,59 @@
+---
+title: "Statistics"
+description: "Discord Tickets tracks response times, resolution times, and ratings to help you measure staff performance."
+---
+
+Discord Tickets collects per-ticket timing and feedback data that can be used to evaluate how quickly and effectively your team is handling support requests.
+
+## What is tracked
+
+The following fields are stored on every ticket record:
+
+| Field | Description |
+|-------|-------------|
+| `createdAt` | Timestamp when the ticket channel was created. |
+| `firstResponseAt` | Timestamp of the first message sent by a staff member in the ticket channel. |
+| `closedAt` | Timestamp when the ticket was closed. |
+| `messageCount` | Total number of archived messages at the time of closing. |
+| `priority` | The priority level set by staff (`LOW`, `MEDIUM`, or `HIGH`). |
+| `claimedById` | Which staff member claimed the ticket, if claiming is enabled. |
+| `closedById` | Which staff member closed the ticket, if a staff member initiated the close. |
+
+## Calculated metrics
+
+Two aggregate metrics are computed from closed ticket data:
+
+**Average response time** — The mean of `firstResponseAt - createdAt` across all closed tickets that have a `firstResponseAt` value. This measures how long users wait before a staff member first replies.
+
+**Average resolution time** — The mean of `closedAt - createdAt` across all closed tickets with a `firstResponseAt` value. This measures the total time from ticket creation to closure.
+
+These values are calculated using worker threads (the `stats` pool) and are used in two places:
+
+1. **Opening message templates** — The `{avgResponseTime}`, `{avgResolutionTime}`, and `{avgRating}` placeholders in a category's opening message are replaced with live values when a ticket is created. Results are cached for one hour per category.
+2. **Web dashboard** — The dashboard displays these metrics for each category.
+
+## Feedback and ratings
+
+If a category has `enableFeedback` enabled, the ticket creator is asked to rate the experience (1–5 stars) when they close the ticket. Ratings are stored in the `feedback` table with an optional comment.
+
+The **average rating** is computed from the `rating` field of all feedback records linked to closed tickets in the category.
+
+Feedback details are included in:
+- The DM sent to the creator after the ticket is closed (shown as a star rating).
+- The closing event logged to the guild's log channel.
+
+## Viewing your tickets
+
+Any user can run `/tickets` to see a list of their own open and closed tickets in the current server. Staff can run `/tickets member:<user>` to view another member's tickets, filtered to the categories where that staff member has access.
+
+The response shows:
+- All currently open tickets as channel mentions.
+- The 10 most recent closed tickets with their category, number, and ticket ID.
+
+<Note>
+The `/tickets` list is capped at 10 closed tickets. A link to the web portal for the full history is planned for a future release.
+</Note>
+
+## Anonymous usage reporting
+
+The bot periodically sends anonymous aggregate statistics to the Discord Tickets telemetry server (`stats.discordtickets.app`). This report includes counts of guilds, tickets, messages, and users — it does not include any message content or user-identifiable data. The report is used to track the project's overall usage.

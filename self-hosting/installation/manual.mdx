@@ -1,0 +1,141 @@
+---
+title: "Manual Installation"
+description: "Install and run Discord Tickets directly with Node.js, without Docker."
+---
+
+The manual installation method runs Discord Tickets directly with Node.js. Use this approach if you prefer not to use Docker, need to integrate the bot into an existing setup, or want more direct control over the process.
+
+## Prerequisites
+
+- **Node.js >= 18** — check with `node --version`
+- **Git** — check with `git --version`
+- A database: MySQL 8, PostgreSQL, or SQLite
+- A Discord application and bot token (see [step 2 of the Docker guide](/self-hosting/installation/docker) for how to create one)
+
+<Steps>
+
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/discord-tickets/bot.git
+    cd bot
+    ```
+  </Step>
+
+  <Step title="Create your environment file">
+    Running `npm install` will auto-generate a `.env` file with defaults if one does not already exist. However, you must set the required variables before the bot can start.
+
+    Create a `.env` file in the root of the project:
+
+    ```env .env
+    DB_CONNECTION_URL=
+    DB_PROVIDER=
+    DISCORD_SECRET=
+    DISCORD_TOKEN=
+    ENCRYPTION_KEY=
+    HTTP_EXTERNAL=http://127.0.0.1:8169
+    HTTP_HOST=0.0.0.0
+    HTTP_PORT=8169
+    HTTP_TRUST_PROXY=false
+    NODE_ENV=production
+    PUBLIC_BOT=false
+    PUBLISH_COMMANDS=false
+    SUPER=
+    ```
+
+    See the [configuration reference](/self-hosting/configuration) for a full description of every variable. At minimum, you must set:
+
+    - `DB_PROVIDER` — one of `mysql`, `postgresql`, or `sqlite`
+    - `DB_CONNECTION_URL` — your database connection string (not required for SQLite)
+    - `DISCORD_TOKEN` — your bot token
+    - `DISCORD_SECRET` — your OAuth2 client secret
+    - `ENCRYPTION_KEY` — a random string at least 48 characters long
+    - `HTTP_EXTERNAL` — the URL your browser uses to reach the dashboard
+    - `SUPER` — your Discord user ID
+  </Step>
+
+  <Step title="Generate an encryption key">
+    ```bash
+    npm run keygen
+    ```
+
+    Copy the output and set it as `ENCRYPTION_KEY` in your `.env` file.
+
+    <Warning>
+      Keep your encryption key safe. If you lose it, most of the data stored in the database will become unreadable.
+    </Warning>
+  </Step>
+
+  <Step title="Install dependencies and run database migrations">
+    ```bash
+    npm install
+    ```
+
+    This will:
+    1. Install all Node.js dependencies
+    2. Copy the correct Prisma schema for your `DB_PROVIDER`
+    3. Run `prisma migrate deploy` to create the database schema
+
+    <Note>
+      The `DB_PROVIDER` environment variable must be set before running `npm install`, or the post-install script will skip the database setup. You will need to run `npm install` again after setting it.
+    </Note>
+  </Step>
+
+  <Step title="Start the bot">
+    ```bash
+    npm start
+    ```
+
+    This runs `node .` which starts the bot from `src/`. The web dashboard will be available at the URL you set for `HTTP_EXTERNAL`.
+
+    Check the console output for any errors. The bot is ready when it logs that it has connected to Discord.
+  </Step>
+
+</Steps>
+
+## Running in production with systemd
+
+For a long-running production deployment on Linux, use a systemd service to keep the bot running and restart it automatically on failure.
+
+Create `/etc/systemd/system/discord-tickets.service`:
+
+```ini /etc/systemd/system/discord-tickets.service
+[Unit]
+Description=Discord Tickets Bot
+After=network.target
+
+[Service]
+Type=simple
+User=discord-tickets
+WorkingDirectory=/opt/discord-tickets/bot
+ExecStart=/usr/bin/node .
+Restart=on-failure
+RestartSec=5s
+EnvironmentFile=/opt/discord-tickets/bot/.env
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start the service:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable discord-tickets
+sudo systemctl start discord-tickets
+```
+
+View logs:
+
+```bash
+journalctl -u discord-tickets -f
+```
+
+<Note>
+  Replace `User`, `WorkingDirectory`, and `ExecStart` paths to match your environment. It is a good security practice to run the bot under a dedicated non-root user.
+</Note>
+
+## Next steps
+
+- [Configuration reference](/self-hosting/configuration) — full list of environment variables
+- [Database guide](/self-hosting/database) — choosing and managing your database
+- [Updating](/self-hosting/updating) — how to update to newer versions

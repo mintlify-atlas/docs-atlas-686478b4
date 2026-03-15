@@ -1,0 +1,220 @@
+---
+title: "Other commands"
+description: "Reference for /help, /priority, /rename, /tag, /tickets, /topic, and the message and user context menu commands."
+---
+
+## /help
+
+Shows the help menu with a list of available commands.
+
+### Options
+
+This command has no options.
+
+### What it does
+
+Replies ephemerally with an embed listing all registered slash commands and their descriptions. Staff members additionally see:
+
+- **Useful links** — links to the command reference, documentation, feedback form, and support server.
+- **Bot settings** — a direct link to the web dashboard settings panel.
+
+### Example
+
+```
+/help
+```
+
+---
+
+## /priority
+
+Sets the priority of a ticket. Staff only.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `priority` | String (choices) | Yes | The priority level to assign. One of **High**, **Medium**, or **Low**. |
+
+Priority choices and their visual indicators:
+
+| Value | Label |
+|---|---|
+| `HIGH` | 🔴 High |
+| `MEDIUM` | 🟠 Medium |
+| `LOW` | 🟢 Low |
+
+### What it does
+
+- Updates the ticket's priority in the database.
+- Prefixes the ticket channel name with the corresponding emoji indicator (e.g. `🔴support-42`).
+- If a priority emoji was already present, it is replaced with the new one.
+- Logs the priority change to the audit log channel.
+
+### Example
+
+```
+/priority priority:HIGH
+```
+
+<Note>
+  `/priority` can only be used inside a ticket channel. Non-staff members will receive an error.
+</Note>
+
+---
+
+## /rename
+
+Renames the ticket channel. Can be used by the ticket creator or staff.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `name` | String | Yes | The new name for the ticket channel (1–100 characters). |
+
+### What it does
+
+- Renames the Discord channel to the provided name.
+- Logs the name change to the audit log channel.
+- Enforces a rate limit of two renames per channel every 10 minutes to avoid hitting Discord API limits.
+
+### Example
+
+```
+/rename name:billing-issue
+```
+
+<Warning>
+  Discord rate-limits channel renames. If you rename a channel more than twice within 10 minutes, the command will be rejected until the cooldown expires.
+</Warning>
+
+---
+
+## /tag
+
+Sends a pre-configured tag (saved response) in the current channel.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `tag` | Integer | Yes | The tag to send. Autocomplete lists all tags configured for the server. |
+| `for` | User | No | A member to mention when the tag is sent. If provided, the response is posted publicly and mentions the user; otherwise it is sent ephemerally. |
+
+### What it does
+
+- Looks up the tag by its internal ID.
+- If `for` is provided, sends the tag content publicly in the channel mentioning the specified user.
+- If `for` is not provided, sends the tag content as an ephemeral (private) reply.
+
+### Example
+
+```
+/tag tag:FAQ - How to report a bug
+```
+
+```
+/tag tag:FAQ - How to report a bug for:@username
+```
+
+---
+
+## /tickets
+
+Lists open and recently closed tickets for yourself or another member.
+
+### Options
+
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `member` | User | No | The member whose tickets to list. If omitted, lists your own tickets. Requires staff to view another member's tickets. |
+
+### Permissions
+
+- Any member can run `/tickets` to view their own tickets.
+- Viewing another member's tickets requires a staff role. Staff with limited role scope only see tickets from categories they manage.
+- Members with the **Manage Guild** permission or designated superusers can view tickets across all categories.
+
+### What it returns
+
+An ephemeral embed showing:
+
+- **Open tickets** — all currently open tickets, as channel mentions with a snippet of the topic if set.
+- **Closed tickets** — up to the 10 most recently closed tickets, shown as `Category #number (id)` with a topic snippet.
+
+If archiving is enabled, the response includes a note pointing to `/transcript` for downloading transcripts.
+
+### Example
+
+```
+/tickets
+```
+
+```
+/tickets member:@username
+```
+
+---
+
+## /topic
+
+Changes the topic of a ticket. Can be used by anyone in the ticket channel.
+
+### Options
+
+This command has no slash options. It opens a modal (pop-up form) instead.
+
+### What it does
+
+- Opens a modal with a multi-line text field pre-filled with the current topic (if one exists).
+- The topic must be between 5 and 100 characters.
+- After submission, the topic is encrypted and saved to the database.
+- The channel topic is updated to display the new owner and topic.
+
+### Example
+
+```
+/topic
+```
+
+<Note>
+  `/topic` can only be used inside a ticket channel.
+</Note>
+
+---
+
+## Message context menu commands
+
+Right-click (or long-press on mobile) any message and select **Apps** to access these commands.
+
+### Create ticket from message
+
+Creates a new ticket that references the selected message. Follows the same flow as `/new` — category selection, questions, then channel creation — but the new ticket includes a reference to the original message (its URL and author are displayed in the ticket's opening message).
+
+**Who can use it:** Any server member.
+
+### Pin message
+
+Pins the selected message in the current ticket channel. The message must be pinnable (Discord system messages and certain bot messages cannot be pinned).
+
+**Who can use it:** Any member in the ticket channel. The pin is saved to the ticket's record in the database, so it can appear in the transcript.
+
+---
+
+## User context menu commands
+
+Right-click (or long-press on mobile) any server member and select **Apps** to access these commands.
+
+### Create ticket for user
+
+Staff-initiated ticket creation on behalf of another user. The command sends the target user a prompt containing a **Create a ticket** button. The user must click the button themselves to open the ticket.
+
+**Who can use it:** Staff members only. Non-staff members will receive an error.
+
+If the server has multiple categories, a dropdown appears for the staff member to choose which category to invite the user to.
+
+## Related
+
+- [Commands overview](/commands/overview)
+- [/new — Create a ticket](/commands/new)

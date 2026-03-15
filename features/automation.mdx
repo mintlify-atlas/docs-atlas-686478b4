@@ -1,0 +1,67 @@
+---
+title: "Automation"
+description: "Stale ticket detection automatically warns users and closes inactive tickets without staff intervention."
+---
+
+Discord Tickets includes a stale ticket system that monitors open tickets for inactivity and can automatically close them after a configurable period. This keeps the ticket list clean and ensures tickets don't sit open indefinitely.
+
+## How stale detection works
+
+A background cron job runs at a configurable interval and calls `handleStaleTickets`. For each guild with `staleAfter` set, it checks all open tickets.
+
+### Marking a ticket as stale
+
+A ticket is marked stale when:
+
+```
+Date.now() - (ticket.lastMessageAt || ticket.createdAt) >= guild.staleAfter
+```
+
+When this condition is met, the bot:
+
+1. Fetches the last five non-bot messages in the channel.
+2. Determines whether the last message was from a staff member or the ticket creator.
+   - If the last message was from staff, the ticket **creator** is pinged.
+   - If the last message was from the creator, the category's **ping roles** are pinged.
+3. Posts an inactivity warning embed with a **Close** button and the timestamp of the last message.
+4. Records the ticket as stale in the in-memory `$stale` collection, including the time at which it should be auto-closed (if `autoClose` is configured).
+
+### Warning before auto-close
+
+If `autoClose` is set on the guild, the bot calculates a "halfway" point between when the ticket was marked stale and when it will be auto-closed. At the halfway point, a second message is sent warning that the ticket will be closed at a specific Discord timestamp.
+
+```
+halfway = closeAt - (autoCloseAfter / 2)
+```
+
+Sending any message in the ticket channel cancels the stale state — the ticket is removed from the `$stale` collection and the process starts over from the beginning.
+
+### Auto-close
+
+When `closeAt` is reached (i.e. `$.closeAt < Date.now()`), the bot calls `finallyClose` with `reason: 'inactivity'`, which deletes the channel and sends the creator a DM summary.
+
+## Configuration
+
+Stale and auto-close settings are per-guild and configured from the dashboard:
+
+| Setting | Description |
+|---------|-------------|
+| `staleAfter` | Duration of inactivity (in milliseconds) before a ticket is marked stale. Set to `null` to disable stale detection entirely. |
+| `autoClose` | Duration (in milliseconds) after a ticket is marked stale before it is automatically closed. Set to `null` to warn but never auto-close. |
+
+<Warning>
+Auto-close skips the normal two-step confirmation flow. The ticket is closed immediately when `closeAt` is reached, and the creator is notified only via the DM sent after closure.
+</Warning>
+
+## Interaction with the close flow
+
+Stale detection is also triggered when a staff member or user requests a close with `/close`. The ticket is added to the `$stale` collection at that point, with `closeAt` set based on `guild.autoClose`. This means if neither party confirms or rejects the close request within the auto-close window, the ticket will be closed automatically.
+
+## Feedback on close
+
+If the category has `enableFeedback` set, the ticket creator is shown a feedback modal when they initiate a close request. The modal collects:
+
+- **Rating** — A number from 1 to 5.
+- **Comment** — Optional free-text comment (up to 1,000 characters).
+
+Feedback is stored in the `feedback` table and linked to the ticket. It is included in the DM sent to the creator after closure and contributes to the category's average rating statistic.
